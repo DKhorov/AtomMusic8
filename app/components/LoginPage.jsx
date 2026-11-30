@@ -3,9 +3,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import { useRouter } from 'next/navigation';
-import { ArrowBackRoundedIcon, PersonRoundedIcon } from './icons';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -13,11 +11,11 @@ export default function LoginPage() {
     const { login } = useAuth();
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
 
     const submit = async (e) => {
-        // Предотвращаем стандартную браузерную перезагрузку страницы
         if (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -41,126 +39,287 @@ export default function LoginPage() {
         }
     };
 
-    const inputSx = {
-        '& .MuiInputBase-root': {
-            bgcolor: '#141418',
-            borderRadius: '10px',
-            color: '#fff',
-        },
-        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.12)' },
-        '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.3)' },
-        '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#ffffff' },
-        '& input:-webkit-autofill': {
-            WebkitBoxShadow: '0 0 0 100px #141418 inset',
-            WebkitTextFillColor: '#fff',
-        },
-    };
-
     return (
         <Box
             sx={{
-                flexGrow: 1,
-                overflowY: 'auto',
+                minHeight: '100dvh',
+                width: '100%',
+                bgcolor: '#111111',
                 display: 'flex',
-                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                p: 2,
+                p: { xs: 0, sm: 3 },
+                overflowY: 'auto',
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
             }}
         >
-            <Box sx={{ width: '100%', maxWidth: 360 }}>
-                <Button
-                    type="button"
-                    onClick={() => router.push('/')}
-                    startIcon={<ArrowBackRoundedIcon />}
-                    sx={{
-                        color: '#a0a0a0', textTransform: 'none',
-                        fontSize: '13px', fontWeight: 500,
-                        mb: 2,
-                        '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.04)' },
-                    }}
-                >
-                    На главную
-                </Button>
-
+            <Box
+                component="form"
+                onSubmit={submit}
+                noValidate
+                sx={{
+                    width: '100%',
+                    maxWidth: { xs: '100%', sm: 480 },
+                    minHeight: { xs: '100dvh', sm: 'auto' },
+                    bgcolor: '#1b1b1b',
+                    borderRadius: { xs: 0, sm: '24px' },
+                    px: { xs: 3, sm: 6 },
+                    pt: { xs: 5, sm: 6 },
+                    pb: { xs: 4, sm: 5 },
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: { xs: 'center', sm: 'flex-start' },
+                    boxShadow: { xs: 'none', sm: '0 24px 64px rgba(0,0,0,0.45)' },
+                }}
+            >
+                {/* Brand header */}
                 <Box
-                    component="form"
-                    onSubmit={submit}
-                    noValidate
+                    onClick={() => router.push('/')}
                     sx={{
-                        bgcolor: '#1c1c20',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: '20px',
-                        boxShadow: '0 12px 48px rgba(0,0,0,0.6)',
-                        p: { xs: 2.5, sm: 3.5 },
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 1.5,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 1.25,
+                        mb: 5,
+                        cursor: 'pointer',
+                        width: 'fit-content',
+                        '&:hover': { opacity: 0.85 },
+                        transition: 'opacity 0.15s ease',
                     }}
-                >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                        <Box
-                            sx={{
-                                width: 40, height: 40, borderRadius: '12px', flexShrink: 0,
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                bgcolor: 'rgba(255,255,255,0.06)', color: '#a0a0a0',
-                            }}
-                        >
-                            <PersonRoundedIcon sx={{ fontSize: 22 }} />
-                        </Box>
-                        <Box>
-                            <Typography sx={{ color: '#fff', fontSize: '18px', fontWeight: 700 }}>Вход</Typography>
-                            <Typography sx={{ color: '#939393', fontSize: '12px' }}>
-                                Atom Music · AtomGlide
-                            </Typography>
-                        </Box>
-                    </Box>
-
-                    <TextField
-                        label="Логин или email"
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        fullWidth
-                        autoComplete="username"
-                        sx={inputSx}
-                        slotProps={{ inputLabel: { sx: { color: '#939393' } } }}
-                    />
-                    <TextField
-                        label="Пароль"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        fullWidth
-                        autoComplete="current-password"
-                        sx={inputSx}
-                        slotProps={{ inputLabel: { sx: { color: '#939393' } } }}
-                    />
-
-                    {error ? (
-                        <Typography sx={{ color: '#ff6b6b', fontSize: '13px' }}>{error}</Typography>
-                    ) : null}
-
-                    {/* Кнопка с type="submit" БЕЗ onClick */}
-                    <Button
-                        type="submit"
-                        variant="contained"
-                        disabled={busy}
-                        disableElevation
+          >
+            <Box
+                component="img"
+                src="https://music.atomglide.com/7.png"
+                alt="AtomGlide Music"
+                sx={{
+                    width: 34,
+                    height: 34,
+                    objectFit: 'contain',
+                    display: 'block',
+                    flexShrink: 0,
+                }}
+            />
+                    <Typography
                         sx={{
-                            mt: 0.5,
-                            bgcolor: '#fff',
-                            color: '#000',
-                            borderRadius: '20px',
-                            py: 1.2,
-                            fontWeight: 600,
-                            '&:hover': { bgcolor: 'rgba(255,255,255,0.85)' },
-                            '&:disabled': { bgcolor: 'rgba(255,255,255,0.4)', color: 'rgba(0,0,0,0.6)' },
+                            color: '#ffffff',
+                            fontSize: '20px',
+                            fontWeight: 500,
+                            letterSpacing: '-0.02em',
+                lineHeight: 1,
+                            mt:0.2,
                         }}
                     >
-                        {busy ? 'Входим…' : 'Войти'}
-                    </Button>
+                        AtomGlide Music
+                    </Typography>
+
+                </Box>
+
+                {/* Title */}
+                <Typography
+                    sx={{
+                        color: '#ffffff',
+                        fontSize: '28px',
+                        fontWeight: 600,
+                        letterSpacing: '-0.02em',
+                        lineHeight: 1.15,
+                    }}
+                >
+                    Atom ID
+                </Typography>
+                <Typography
+                    sx={{
+                        color: 'rgba(255,255,255,0.68)',
+                        fontSize: '13.5px',
+                        fontWeight: 400,
+                        mt: 0.75,
+                        mb: 3,
+                    }}
+                >
+                    Войдите в медиатеку AtomGlide Music
+                </Typography>
+
+                {/* Inputs */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                    <Box
+                        component="input"
+                        className="sf-pro"
+                        type="text"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        placeholder="Логин или email"
+                        autoComplete="username"
+                        sx={{
+                            width: '100%',
+                            height: 46,
+                            px: 1.75,
+                            bgcolor: '#2c2c2c',
+                            color: '#ffffff',
+                            border: '1px solid transparent',
+                            borderRadius: '10px',
+                            fontSize: '14px',
+                            fontFamily: 'var(--font-sf-rounded)',
+                            outline: 'none',
+                            transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                            '&::placeholder': {
+                                color: '#8e8e93',
+                                opacity: 1,
+                            },
+                            '&:hover': {
+                                bgcolor: '#323232',
+                            },
+                            '&:focus': {
+                                bgcolor: '#2f2f2f',
+                                borderColor: 'rgba(255,255,255,0.22)',
+                            },
+                            '&:-webkit-autofill': {
+                                WebkitBoxShadow: '0 0 0 100px #2c2c2c inset',
+                                WebkitTextFillColor: '#ffffff',
+                            },
+                        }}
+                    />
+
+                    <Box sx={{ position: 'relative', width: '100%' }}>
+                        <Box
+                            component="input"
+                            className="sf-pro"
+                            type={showPassword ? 'text' : 'password'}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Пароль"
+                            autoComplete="current-password"
+                            sx={{
+                                width: '100%',
+                                height: 46,
+                                pl: 1.75,
+                                pr: 5.5,
+                                bgcolor: '#2c2c2c',
+                                color: '#ffffff',
+                                border: '1px solid transparent',
+                                borderRadius: '10px',
+                                fontSize: '14px',
+                                fontFamily: 'var(--font-sf-rounded)',
+                                outline: 'none',
+                                transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                                '&::placeholder': {
+                                    color: '#8e8e93',
+                                    opacity: 1,
+                                },
+                                '&:hover': {
+                                    bgcolor: '#323232',
+                                },
+                                '&:focus': {
+                                    bgcolor: '#2f2f2f',
+                                    borderColor: 'rgba(255,255,255,0.22)',
+                                },
+                                '&:-webkit-autofill': {
+                                    WebkitBoxShadow: '0 0 0 100px #2c2c2c inset',
+                                    WebkitTextFillColor: '#ffffff',
+                                },
+                            }}
+                        />
+                        <Box
+                            component="button"
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                            sx={{
+                                position: 'absolute',
+                                right: 12,
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                background: 'none',
+                                border: 'none',
+                                p: 0.5,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: 'rgba(255,255,255,0.65)',
+                                cursor: 'pointer',
+                                '&:hover': { color: '#ffffff' },
+                            }}
+                        >
+                            {showPassword ? (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                                    <circle cx="12" cy="12" r="2.5" />
+                                </svg>
+                            ) : (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M3 10.5c2.2 3.2 5.3 4.8 9 4.8s6.8-1.6 9-4.8" />
+                                    <path d="m6.5 14-1.5 2.5" />
+                                    <path d="m12 15.5v3" />
+                                    <path d="m17.5 14 1.5 2.5" />
+                                </svg>
+                            )}
+                        </Box>
+                    </Box>
+                </Box>
+
+                <Box sx={{ height: 20 }} />
+
+                {error ? (
+                    <Typography sx={{ color: '#ff6b6b', fontSize: '13px', mb: 1.5 }}>
+                        {error}
+                    </Typography>
+                ) : null}
+
+                {/* Submit button */}
+                <Button
+                    type="submit"
+                    variant="contained"
+                    disabled={busy}
+                    disableElevation
+                    sx={{
+                        width: '100%',
+                        height: 46,
+                        bgcolor: '#ffffff',
+                        color: '#111111',
+                        borderRadius: '10px',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        textTransform: 'none',
+                        '&:hover': { bgcolor: '#e6e6e6' },
+                        '&:disabled': {
+                            bgcolor: 'rgba(255,255,255,0.45)',
+                            color: 'rgba(17,17,17,0.65)',
+                        },
+                    }}
+                >
+                    {busy ? 'Входим…' : 'Войти'}
+                </Button>
+
+                {/* Register link */}
+                <Box
+                    sx={{
+                        mt: 2.25,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        flexWrap: 'wrap',
+                    }}
+                >
+                    <Typography sx={{ color: 'rgba(255,255,255,0.52)', fontSize: '12.5px' }}>
+                        Нет аккаунта?
+                    </Typography>
+                    <Typography
+                        component="button"
+                        type="button"
+                        onClick={() => router.push('/regist')}
+                        sx={{
+                            background: 'none',
+                            border: 'none',
+                            p: 0,
+                            color: '#3b82f6',
+                            fontSize: '12.5px',
+                            fontWeight: 500,
+                            textDecoration: 'underline',
+                            textUnderlineOffset: '3px',
+                            cursor: 'pointer',
+                            '&:hover': { color: '#60a5fa' },
+                        }}
+                    >
+                        Создать Atom ID
+                    </Typography>
                 </Box>
             </Box>
         </Box>

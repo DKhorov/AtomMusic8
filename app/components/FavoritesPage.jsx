@@ -266,11 +266,11 @@ export default function FavoritesPage() {
                                     <TrackCover src={track.cover} alt="" sizes="48px" />
                                 </Box>
 
-                                <Box sx={{ minWidth: 0, flex: 1 }}>
-                                    <Typography noWrap sx={{ color: '#fff', fontSize: '14.5px', fontWeight: isCurrent ? 700 : 500, opacity: isCurrent ? 1 : 0.85 }}>
+                                <Box className="sf-pro" sx={{ minWidth: 0, flex: 1 }}>
+                                    <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: '#fff', fontSize: '14.5px', fontWeight: isCurrent ? 700 : 600, opacity: isCurrent ? 1 : 0.85 }}>
                                         {track.title}
                                     </Typography>
-                                    <Typography noWrap sx={{ color: '#939393', fontSize: '12.5px' }}>
+                                    <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: '12.5px' }}>
                                         {track.author}
                                     </Typography>
                                 </Box>

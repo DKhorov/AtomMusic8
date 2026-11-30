@@ -9,7 +9,6 @@ import {
     CaretLeft,
     CaretRight,
     CaretUp,
-    Cloud,
     CloudArrowUp,
     CursorClick,
     DotsSixVertical,

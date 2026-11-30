@@ -14,15 +14,14 @@ import { formatTrackRow } from '../lib/trackFormat';
 import { playClick } from '../lib/sounds';
 import { saveStoredSettings } from '../lib/settings';
 import { loadLyrics } from '../lib/lyricsLoader';
+import { getLyricsForTitle } from '../lib/lyricsRegistry';
 
 function resolveLyrics(track, mod) {
     if (Array.isArray(track?.lyrics) && track.lyrics.length > 0) return track.lyrics;
-    if (!mod) return null;
-    const name = (track?.title || '').toLowerCase();
-    if (name.includes('chicago')) return mod.chicago;
-    if (name.includes('bohemian rhapsody')) return mod.bohemianRhapsodyLyricsRu;
-    if (name.includes('let it happen')) return mod.letItHappen;
-    if (name.includes('flashing lights')) return mod.flashingLights;
+    if (mod && track?.title) {
+        const reg = getLyricsForTitle(track.title);
+        if (reg) return reg;
+    }
     return null;
 }
 
@@ -153,6 +152,7 @@ const ShortCard = memo(function ShortCard({ track, active, heavy, isPlaying, unl
                             <Typography
                                 key={`${line.time}-${i}`}
                                 sx={{
+                                    fontFamily: "var(--font-sf-rounded), 'SF Pro Rounded', ui-rounded, -apple-system, sans-serif",
                                     color: isActive ? '#ffffff' : 'rgba(255,255,255,0.45)',
                                     fontSize: isActive ? '1.5rem' : '1.15rem',
                                     fontWeight: isActive ? 800 : 600,
@@ -176,17 +176,19 @@ const ShortCard = memo(function ShortCard({ track, active, heavy, isPlaying, unl
                             Оригинальный звук · Atom Music
                         </Typography>
                     </Box>
-                    <Typography sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '11px' }}>
-                        {track.album || 'Single'}
-                    </Typography>
+                    {track.album && track.album.toLowerCase() !== 'single' && (
+                        <Typography sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '11px' }}>
+                            {track.album}
+                        </Typography>
+                    )}
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography noWrap sx={{ color: '#fff', fontSize: '1.35rem', fontWeight: 800, lineHeight: 1.2 }}>
+                    <Box className="sf-pro" sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: '#fff', fontSize: '1.35rem', fontWeight: 700, lineHeight: 1.2 }}>
                             {track.title}
                         </Typography>
-                        <Typography noWrap sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.95rem' }}>
+                        <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: 'rgba(255,255,255,0.7)', fontSize: '0.95rem' }}>
                             {track.author}
                         </Typography>
                     </Box>

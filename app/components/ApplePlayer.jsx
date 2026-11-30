@@ -11,9 +11,10 @@ import { useMusic } from "../context/MusicContext";
 import { useSettings } from "../context/SettingsContext";
 
 import { loadLyrics } from "../lib/lyricsLoader";
+import { getLyricsForTitle } from "../lib/lyricsRegistry";
 
 import { DEFAULT_COVER } from "../lib/trackFormat";
-const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif";
+const FONT = "var(--font-sf-rounded)";
 
 const formatTime = (sec) => {
     if (!sec || isNaN(sec) || sec < 0) return "0:00";
@@ -22,11 +23,16 @@ const formatTime = (sec) => {
     return `${m}:${s.toString().padStart(2, "0")}`;
 };
 
-const LINE_LEAD = 0.25;
+const LINE_LEAD = 0.15;
 
 function buildLine(line, nextTime) {
     const time = line.time ?? 0;
     const lineEnd = typeof nextTime === "number" ? nextTime : time + 5;
+    const text = String(line.text ?? "").trim();
+
+    if (line.lineOnly) {
+        return { time, text, words: [], lineOnly: true };
+    }
 
     if (Array.isArray(line.words) && line.words.length > 0) {
         const words = line.words.map((w, k) => {
@@ -35,12 +41,11 @@ function buildLine(line, nextTime) {
             const end = typeof nextStart === "number" ? nextStart : Math.min(lineEnd, start + 3);
             return { word: String(w.word ?? w.text ?? ""), start, end: Math.max(end, start + 0.05) };
         });
-        return { time, text: line.text ?? words.map((w) => w.word).join(" "), words };
+        return { time, text: line.text ?? words.map((w) => w.word).join(" "), words, lineOnly: false };
     }
 
-    const text = String(line.text ?? "").trim();
     const tokens = text.split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) return { time, text: "", words: [] };
+    if (tokens.length === 0) return { time, text: "", words: [], lineOnly: false };
 
     const weights = tokens.map((t) => t.length + 1);
     const totalWeight = weights.reduce((a, b) => a + b, 0);
@@ -54,7 +59,7 @@ function buildLine(line, nextTime) {
         acc += dur;
         return w;
     });
-    return { time, text, words };
+    return { time, text, words, lineOnly: false };
 }
 
 export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobileView = false, compact = false }) => {
@@ -94,7 +99,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
 
     const anchor = boxH * (isMobileView ? 0.3 : 0.36);
 
-    const animateScrollTo = useCallback((top, duration = 750) => {
+    const animateScrollTo = useCallback((top, duration = 420) => {
         const c = scrollRef.current;
         if (!c) return;
         cancelAnimationFrame(animRef.current);
@@ -104,7 +109,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
         const t0 = performance.now();
         const step = (now) => {
             const k = Math.min(1, (now - t0) / duration);
-            const eased = 1 - Math.pow(1 - k, 4);
+            const eased = 1 - Math.pow(1 - k, 3);
             c.scrollTop = start + delta * eased;
             if (k < 1) animRef.current = requestAnimationFrame(step);
         };
@@ -142,7 +147,6 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
                 else hi = mid - 1;
             }
             if (idx !== activeRef.current) {
-
                 const prevEls = wordEls.current[activeRef.current];
                 const prevWords = lineData[activeRef.current]?.words;
                 if (prevEls && prevWords) {
@@ -155,7 +159,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
 
                 const newEls = wordEls.current[idx];
                 const newWords = lineData[idx]?.words;
-                if (newEls && newWords) {
+                if (newEls && newWords && !lineData[idx]?.lineOnly) {
                     for (let k = 0; k < newWords.length; k++) {
                         const el = newEls[k];
                         if (!el) continue;
@@ -179,7 +183,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
 
             const els = wordEls.current[idx];
             const words = lineData[idx]?.words;
-            if (els && words) {
+            if (els && words && !lineData[idx]?.lineOnly) {
                 for (let k = 0; k < words.length; k++) {
                     const el = els[k];
                     if (!el) continue;
@@ -198,7 +202,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
 
     useEffect(() => {
         if (!isTimed || freeScrollRef.current) return;
-        scrollToActive(activeIndex, activeIndex === 0 ? 400 : 750);
+        scrollToActive(activeIndex, 420);
     }, [activeIndex, isTimed, scrollToActive, boxH]);
 
     const handleUserScroll = () => {
@@ -209,7 +213,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
         userTimer.current = setTimeout(() => {
             freeScrollRef.current = false;
             setFreeScroll(false);
-            scrollToActive(activeRef.current < 0 ? 0 : activeRef.current, 800);
+            scrollToActive(activeRef.current < 0 ? 0 : activeRef.current, 260);
         }, 3000);
     };
     useEffect(() => () => { clearTimeout(userTimer.current); cancelAnimationFrame(animRef.current); }, []);
@@ -228,6 +232,7 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
     if (!isTimed) {
         return (
             <Box
+                className="sf-pro"
                 sx={{
                     width: "100%",
                     height: "100%",
@@ -297,47 +302,61 @@ export const LyricsView = ({ lyrics, currentTime = 0, onSeek, audioRef, isMobile
                             transform: isActive ? "scale(1)" : "scale(0.93)",
                             opacity,
                             filter: blur ? `blur(${blur}px)` : "none",
-                            transition: "background-color 0.15s ease",
+                            transition: "background-color 0.28s ease, opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease",
                             "&:hover": { bgcolor: "rgba(255,255,255,0.08)", filter: "none", opacity: isActive ? 1 : 0.8 },
                         }}
                     >
-                        <Box
-                            sx={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                justifyContent: isMobileView ? "center" : "flex-start",
-                                fontSize,
-                                fontWeight: 800,
-                                lineHeight: 1.22,
-                                letterSpacing: "-0.02em",
-                            }}
-                        >
-                            {line.words.length === 0 ? (
-                                <Box component="span" sx={{ color: "rgba(255,255,255,0.5)" }}>♪</Box>
-                            ) : (
-                                line.words.map((w, k) => (
-                                    <Box
-                                        key={k}
-                                        component="span"
-                                        ref={(el) => {
-                                            if (!wordEls.current[i]) wordEls.current[i] = [];
-                                            wordEls.current[i][k] = el;
-                                        }}
-                                        sx={{
-                                            display: "inline-block",
-                                            whiteSpace: "pre",
-                                            mr: "0.27em",
-                                            color: isActive
-                                                ? (currentTime >= w.start ? "#ffffff" : "rgba(255,255,255,0.35)")
-                                                : "#ffffff",
-                                            transition: "color 0.35s ease, text-shadow 0.35s ease",
-                                        }}
-                                    >
-                                        {w.word}
-                                    </Box>
-                                ))
-                            )}
-                        </Box>
+                        {line.lineOnly ? (
+                            <Typography
+                                sx={{
+                                    fontSize,
+                                    fontWeight: 800,
+                                    lineHeight: 1.22,
+                                    letterSpacing: "-0.02em",
+                                    color: line.text ? "#ffffff" : "rgba(255,255,255,0.5)",
+                                }}
+                            >
+                                {line.text || "♪"}
+                            </Typography>
+                        ) : (
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    justifyContent: isMobileView ? "center" : "flex-start",
+                                    fontSize,
+                                    fontWeight: 800,
+                                    lineHeight: 1.22,
+                                    letterSpacing: "-0.02em",
+                                }}
+                            >
+                                {line.words.length === 0 ? (
+                                    <Box component="span" sx={{ color: "rgba(255,255,255,0.5)" }}>♪</Box>
+                                ) : (
+                                    line.words.map((w, k) => (
+                                        <Box
+                                            key={k}
+                                            component="span"
+                                            ref={(el) => {
+                                                if (!wordEls.current[i]) wordEls.current[i] = [];
+                                                wordEls.current[i][k] = el;
+                                            }}
+                                            sx={{
+                                                display: "inline-block",
+                                                whiteSpace: "pre",
+                                                mr: "0.27em",
+                                                color: isActive
+                                                    ? (currentTime >= w.start ? "#ffffff" : "rgba(255,255,255,0.35)")
+                                                    : "#ffffff",
+                                                transition: "color 0.18s ease, text-shadow 0.18s ease",
+                                            }}
+                                        >
+                                            {w.word}
+                                        </Box>
+                                    ))
+                                )}
+                            </Box>
+                        )}
                     </Box>
                 );
             })}
@@ -452,16 +471,8 @@ export default function ApplePlayer() {
         const lx = lyricsMod;
 
         if (lx) {
-            if (title.includes("chicago")) return lx.chicago;
-            if (title.includes("bohemian rhapsody")) return lx.bohemianRhapsodyLyricsRu;
-            if (title.includes("great pretender")) return lx.greatPretenderLyricsRu;
-            if (title.includes("no tomorrow")) return lx.loveMeLikeNoTomorrowLyrics;
-            if (title.includes("and i love her")) return lx.andILoveHerLyricsRu;
-            if (title.includes("strawberry")) return lx.strawberryFieldsLyrics;
-            if (title.includes("standing")) return lx.stillStandingLyrics;
-            if (title.includes("dirty diana")) return lx.dianaOriginal;
-            if (title.includes("flashing lights")) return lx.flashingLights;
-            if (title.includes("let it happen")) return lx.letItHappen;
+            const registryLyrics = getLyricsForTitle(title);
+            if (registryLyrics) return registryLyrics;
         }
 
         return track.lyrics || [];
@@ -516,23 +527,25 @@ export default function ApplePlayer() {
                     {track.author}
                 </Typography>
             </Box>
-            <Typography
-                noWrap
-                title={track.album || "Single"}
-                sx={{
-                    flexShrink: 0,
-                    maxWidth: lyricsOnly ? "28%" : "38%",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    fontSize: lyricsOnly ? "12px" : "14px",
-                    color: "rgba(255,255,255,0.6)",
-                    textAlign: "right",
-                    fontFamily: FONT,
-                }}
-            >
-                {track.album || "Single"}
-            </Typography>
+            {track.album && track.album.toLowerCase() !== "single" && (
+                <Typography
+                    noWrap
+                    title={track.album}
+                    sx={{
+                        flexShrink: 0,
+                        maxWidth: lyricsOnly ? "28%" : "38%",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        fontSize: lyricsOnly ? "12px" : "14px",
+                        color: "rgba(255,255,255,0.6)",
+                        textAlign: "right",
+                        fontFamily: FONT,
+                    }}
+                >
+                    {track.album}
+                </Typography>
+            )}
         </Box>
     );
 
@@ -545,7 +558,7 @@ export default function ApplePlayer() {
                 max={duration || 1}
                 onChange={(_, val) => setDragValue(val)}
                 onChangeCommitted={(_, val) => {
-                    onSeek && onSeek(val);
+                    if (onSeek) onSeek(val);
                     setDragValue(null);
                 }}
                 sx={{
@@ -597,6 +610,7 @@ export default function ApplePlayer() {
     return (
         <Slide direction="up" in={isOpen} timeout={isMobile ? 400 : 300}>
             <Box
+                className="sf-pro"
                 sx={{
                     position: "fixed",
                     inset: 0,
@@ -733,9 +747,11 @@ export default function ApplePlayer() {
                             </Box>
 
                             <Box sx={{ mt: "auto" }}>
-                                <Typography noWrap sx={{ color: "rgba(255,255,255,0.6)", fontSize: "13px", fontWeight: 400, mb: 0.5 }}>
-                                    {track.album || "Single"}
-                                </Typography>
+                                {track.album && track.album.toLowerCase() !== "single" && (
+                                    <Typography noWrap sx={{ color: "rgba(255,255,255,0.6)", fontSize: "13px", fontWeight: 400, mb: 0.5 }}>
+                                        {track.album}
+                                    </Typography>
+                                )}
                                 <Typography noWrap sx={{ fontWeight: 800, color: "#fff", fontSize: "28px", lineHeight: 1.1, letterSpacing: "-0.5px", mb: 2 }}>
                                     {track.title}
                                 </Typography>
@@ -747,7 +763,7 @@ export default function ApplePlayer() {
                                         min={0}
                                         max={duration || 1}
                                         onChange={(_, val) => setDragValue(val)}
-                                        onChangeCommitted={(_, val) => { onSeek && onSeek(val); setDragValue(null); }}
+                                        onChangeCommitted={(_, val) => { if (onSeek) onSeek(val); setDragValue(null); }}
                                         sx={{
                                             color: "#fff",
                                             height: 4,

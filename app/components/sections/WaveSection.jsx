@@ -144,6 +144,7 @@ export default function SectionGrid({ title }) {
     };
 
     useEffect(() => {
+        if (!isAuthed) return;
         const fetchMusic = async () => {
             try {
                 const res = await api.get("/music/list");
@@ -153,25 +154,26 @@ export default function SectionGrid({ title }) {
             }
         };
         fetchMusic();
-    }, [setTracks]);
+    }, [isAuthed, setTracks]);
 
     return (
-        <Box sx={{ mb: 4, px: { xs: 2, sm: 4 } }}>
-            <Typography sx={{ color: '#a0a0a0', fontSize: '14px', mb: 2 }}>{title}</Typography>
-            <ScrollRow gap={{ xs: 1.5, sm: 2 }}>
+        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+            <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 }, mb: { xs: 1.25, sm: 2 } }}>{title}</Typography>
+            <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
                 {tracks.length > 0 ? (
                     tracks.map((track) => (
                         <Box
                             key={track.id}
                             onClick={() => handlePlayNow(track)}
                             sx={{
-                                width: { xs: '38vw', sm: '180px' },
+                                width: { xs: '34vw', sm: '180px' },
+                                maxWidth: { xs: '150px', sm: '180px' },
                                 minWidth: 0,
                                 flexShrink: 0,
                                 position: 'relative',
                                 display: 'flex',
                                 flexDirection: 'column',
-                                borderRadius: '4px',
+                                borderRadius: { xs: '8px', sm: '4px' },
                                 overflow: 'hidden',
                                 cursor: 'pointer',
                                 transition: 'transform 0.2s',
@@ -235,11 +237,11 @@ export default function SectionGrid({ title }) {
                                 />
                             </Box>
 
-                            <Box sx={{ p: 1.5, width: '100%', boxSizing: 'border-box' }}>
-                                <Typography sx={{ color: 'white', fontSize: '14px', textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <Box className="sf-pro" sx={{ p: { xs: 1, sm: 1.5 }, width: '100%', boxSizing: 'border-box' }}>
+                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: { xs: '13px', sm: '14.5px' }, textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {track.title}
                                 </Typography>
-                                <Typography sx={{ color: '#939393', fontSize: '12px', whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: { xs: '11.5px', sm: '12.5px' }, whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {track.author}
                                 </Typography>
                             </Box>
@@ -247,7 +249,7 @@ export default function SectionGrid({ title }) {
                     ))
                 ) : (
                     [...Array(8)].map((_, i) => (
-                        <Box key={i} sx={{ width: { xs: '38vw', sm: '180px' }, aspectRatio: '1 / 1', bgcolor: '#333333', borderRadius: '4px', flexShrink: 0 }} />
+                        <Box key={i} sx={{ width: { xs: '34vw', sm: '180px' }, maxWidth: { xs: '150px', sm: '180px' }, aspectRatio: '1 / 1', bgcolor: '#333333', borderRadius: { xs: '8px', sm: '4px' }, flexShrink: 0 }} />
                     ))
                 )}
             </ScrollRow>

@@ -51,20 +51,20 @@ const inputStyleProps = {
     InputLabelProps: {
         sx: {
             color: "rgba(255, 255, 255, 0.7)",
-            fontFamily: '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif',
+            fontFamily: 'var(--font-benzin), Benzin, sans-serif',
             "&.Mui-focused": { color: "#FFFFFF" }
         }
     },
     FormHelperTextProps: {
         sx: {
             color: "rgba(255, 255, 255, 0.45)",
-            fontFamily: '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif'
+            fontFamily: 'var(--font-benzin), Benzin, sans-serif'
         }
     },
     sx: {
         "& .MuiInputBase-input": {
             color: "#FFFFFF",
-            fontFamily: '"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif',
+            fontFamily: 'var(--font-benzin), Benzin, sans-serif',
             fontSize: 15,
         },
         "& .MuiOutlinedInput-root": {
@@ -118,7 +118,7 @@ export default function EditPlaylistPage() {
     }, [isAuthed, authLoading, mounted, requestLogin]);
 
     useEffect(() => {
-        if (!params.id) return;
+        if (!params.id || !isAuthed) return;
 
         const fetchData = async () => {
             try {
@@ -163,7 +163,7 @@ export default function EditPlaylistPage() {
         };
 
         fetchData();
-    }, [params.id]);
+    }, [params.id, isAuthed]);
 
     useEffect(() => {
         const query = searchQuery.trim().toLowerCase();
@@ -242,7 +242,7 @@ export default function EditPlaylistPage() {
     if (!mounted || authLoading || loading) {
         return (
             <Box sx={{ flexGrow: 1, display: "flex", alignItems: "center", justifyContent: "center", minHeight: "60vh", color: "#fff", bgcolor: "#0D0D0E" }}>
-                <Typography color="text.secondary" sx={{ fontFamily: '"SF Pro Text", sans-serif' }}>
+                <Typography color="text.secondary" sx={{ fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                     Загрузка данных...
                 </Typography>
             </Box>
@@ -252,7 +252,7 @@ export default function EditPlaylistPage() {
     if (!isAuthed) {
         return (
             <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, px: 3, textAlign: "center", color: "#fff", bgcolor: "#0D0D0E", minHeight: "100vh" }}>
-                <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: '"SF Pro Display", sans-serif' }}>
+                <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                     Требуется вход
                 </Typography>
                 <Button
@@ -265,7 +265,7 @@ export default function EditPlaylistPage() {
                         px: 4,
                         py: 1.2,
                         fontWeight: 700,
-                        fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif',
+                        fontFamily: 'var(--font-benzin), Benzin, sans-serif',
                         "&:hover": { bgcolor: "rgba(255,255,255,0.85)" }
                     }}
                 >
@@ -278,7 +278,7 @@ export default function EditPlaylistPage() {
     if (error && !playlist) {
         return (
             <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, px: 3, textAlign: "center", color: "#fff", bgcolor: "#0D0D0E", minHeight: "100vh" }}>
-                <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: '"SF Pro Display", sans-serif' }}>{error}</Typography>
+                <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>{error}</Typography>
                 <Button
                     variant="contained"
                     onClick={() => router.push("/")}
@@ -290,7 +290,7 @@ export default function EditPlaylistPage() {
                         px: 4,
                         py: 1.2,
                         fontWeight: 700,
-                        fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif'
+                        fontFamily: 'var(--font-benzin), Benzin, sans-serif'
                     }}
                 >
                     На главную
@@ -314,7 +314,7 @@ export default function EditPlaylistPage() {
                             px: 2.5,
                             py: 0.8,
                             textTransform: "none",
-                            fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif',
+                            fontFamily: 'var(--font-benzin), Benzin, sans-serif',
                             fontWeight: 600,
                             "&:hover": { borderColor: "#FFFFFF", bgcolor: "rgba(255,255,255,0.08)" }
                         }}
@@ -333,7 +333,7 @@ export default function EditPlaylistPage() {
                         px: 2.5,
                         py: 0.8,
                         textTransform: "none",
-                        fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif',
+                        fontFamily: 'var(--font-benzin), Benzin, sans-serif',
                         fontWeight: 600
                     }}
                 >
@@ -341,7 +341,7 @@ export default function EditPlaylistPage() {
                 </Button>
             </Box>
 
-            <Typography variant="h4" sx={{ fontWeight: 800, mb: 3, fontFamily: '"SF Pro Display", -apple-system, sans-serif' }}>
+            <Typography variant="h4" sx={{ fontWeight: 800, mb: 3, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                 Редактировать плейлист
             </Typography>
 
@@ -402,10 +402,10 @@ export default function EditPlaylistPage() {
                     }
                     label={
                         <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: '"SF Pro Text", sans-serif' }}>
+                            <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                                 Приватный плейлист
                             </Typography>
-                            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.5)", fontFamily: '"SF Pro Text", sans-serif' }}>
+                            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.5)", fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                                 Будет виден только вам
                             </Typography>
                         </Box>
@@ -415,7 +415,7 @@ export default function EditPlaylistPage() {
 
             {/* Выбор треков */}
             <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600, fontFamily: '"SF Pro Text", sans-serif' }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                     Выбрано треков: {selectedTracks.length}
                 </Typography>
                 <TextField
@@ -441,7 +441,7 @@ export default function EditPlaylistPage() {
             </Box>
 
             {filteredTracks.length === 0 ? (
-                <Box sx={{ p: 4, textAlign: "center", color: "rgba(255,255,255,0.5)", borderRadius: "16px", border: "1px dashed rgba(255,255,255,0.15)", fontFamily: '"SF Pro Text", sans-serif' }}>
+                <Box sx={{ p: 4, textAlign: "center", color: "rgba(255,255,255,0.5)", borderRadius: "16px", border: "1px dashed rgba(255,255,255,0.15)", fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                     Треки не найдены
                 </Box>
             ) : (
@@ -493,10 +493,10 @@ export default function EditPlaylistPage() {
                                 />
 
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography noWrap variant="body2" sx={{ color: "#FFFFFF", fontWeight: isSelected ? 600 : 400, fontFamily: '"SF Pro Text", sans-serif' }}>
+                                    <Typography noWrap variant="body2" sx={{ color: "#FFFFFF", fontWeight: isSelected ? 600 : 400, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                                         {track.title}
                                     </Typography>
-                                    <Typography noWrap variant="caption" sx={{ color: "rgba(255,255,255,0.5)", fontFamily: '"SF Pro Text", sans-serif' }}>
+                                    <Typography noWrap variant="caption" sx={{ color: "rgba(255,255,255,0.5)", fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                                         {track.author}
                                     </Typography>
                                 </Box>
@@ -506,7 +506,7 @@ export default function EditPlaylistPage() {
                                         label="В плейлисте"
                                         size="small"
                                         variant="outlined"
-                                        sx={{ borderColor: "#FFFFFF", color: "#FFFFFF", fontSize: 10, height: 20, fontFamily: '"SF Pro Text", sans-serif' }}
+                                        sx={{ borderColor: "#FFFFFF", color: "#FFFFFF", fontSize: 10, height: 20, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}
                                     />
                                 )}
                             </Box>
@@ -516,7 +516,7 @@ export default function EditPlaylistPage() {
             )}
 
             {error && (
-                <Typography color="error" sx={{ mt: 2, fontSize: 14, fontFamily: '"SF Pro Text", sans-serif' }}>
+                <Typography color="error" sx={{ mt: 2, fontSize: 14, fontFamily: 'var(--font-benzin), Benzin, sans-serif' }}>
                     {error}
                 </Typography>
             )}
@@ -533,7 +533,7 @@ export default function EditPlaylistPage() {
                         px: 3,
                         py: 1,
                         textTransform: "none",
-                        fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif',
+                        fontFamily: 'var(--font-benzin), Benzin, sans-serif',
                         fontWeight: 600,
                         "&:hover": { borderColor: "#FFFFFF", bgcolor: "rgba(255,255,255,0.08)" }
                     }}
@@ -554,7 +554,7 @@ export default function EditPlaylistPage() {
                         py: 1,
                         fontWeight: 700,
                         textTransform: "none",
-                        fontFamily: '"SF Pro Rounded", "SF Pro Text", sans-serif',
+                        fontFamily: 'var(--font-benzin), Benzin, sans-serif',
                         "&:hover": { bgcolor: "rgba(255,255,255,0.85)" },
                         "&.Mui-disabled": { bgcolor: "rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.4)" },
                         minWidth: 200,

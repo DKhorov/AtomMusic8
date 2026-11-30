@@ -11,12 +11,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const tokens = useSyncExternalStore(subscribeAuth, getAuthSnapshot, () => null);
-    const [mounted, setMounted] = useState(false);
     const router = useRouter();
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     useEffect(() => {
         if (!tokens?.user?.username || tokens.user.avatarUrl) return;

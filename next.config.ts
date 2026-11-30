@@ -10,10 +10,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
+  poweredByHeader: false,
+  compress: true,
   turbopack: {},
   experimental: {
-    // Убираем лимиты прокси Next.js для работы с большими PDF
-    middlewareClientMaxBodySize: "150mb",
+    // Убираем лимиты прокси Next.js для работы с большими файлами
+    proxyClientMaxBodySize: "150mb",
     serverActions: {
       bodySizeLimit: "150mb",
     },

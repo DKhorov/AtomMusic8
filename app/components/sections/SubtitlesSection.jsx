@@ -10,19 +10,7 @@ import ScrollRow from '../ScrollRow';
 import { useMusic } from '../../context/MusicContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
-
-const SUBTITLE_KEYWORDS = [
-    'chicago',
-    'bohemian rhapsody',
-    'great pretender',
-    'no tomorrow',
-    'and i love her',
-    'strawberry',
-    'standing',
-    'dirty diana',
-    'flashing lights',
-    'let it happen',
-];
+import { getLyricsForTitle } from '../../lib/lyricsRegistry';
 
 export default function SubtitlesSection({ title }) {
     const { tracks, queue, playTrackNow, addToQueue } = useMusic();
@@ -31,8 +19,8 @@ export default function SubtitlesSection({ title }) {
     const [pendingTrack, setPendingTrack] = useState(null);
 
     const subtitleTracks = tracks.filter((t) => {
-        const name = t.title?.toLowerCase() || '';
-        return SUBTITLE_KEYWORDS.some((kw) => name.includes(kw));
+        if (Array.isArray(t.lyrics) && t.lyrics.length > 0) return true;
+        return Boolean(getLyricsForTitle(t.title));
     });
 
     const handlePlayNow = (track) => {
@@ -45,24 +33,32 @@ export default function SubtitlesSection({ title }) {
     };
 
     return (
-        <Box sx={{ mb: 4, px: { xs: 2, sm: 4 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Typography sx={{ color: '#a0a0a0', fontSize: '14px' }}>{title} Digital Remastered</Typography>
+        <Box id="subtitles-section" sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1.25, sm: 2 } }}>
+                <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 } }}>
+                    {title}
+                </Typography>
+                {subtitleTracks.length > 0 && (
+                    <Typography sx={{ color: '#666666', fontSize: '12px' }}>
+                        {subtitleTracks.length}
+                    </Typography>
+                )}
             </Box>
 
-            <ScrollRow gap={{ xs: 1.5, sm: 2 }}>
+            <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
                 {subtitleTracks.length > 0 ? (
                     subtitleTracks.map((track) => (
                         <Box
                             key={track.id}
                             onClick={() => handlePlayNow(track)}
                             sx={{
-                                width: { xs: '38vw', sm: '180px' },
+                                width: { xs: '34vw', sm: '180px' },
+                                maxWidth: { xs: '150px', sm: '180px' },
                                 minWidth: 0,
                                 flexShrink: 0,
                                 display: 'flex',
                                 flexDirection: 'column',
-                                borderRadius: '4px',
+                                borderRadius: { xs: '8px', sm: '4px' },
                                 overflow: 'hidden',
                                 cursor: 'pointer',
                                 transition: 'transform 0.2s',
@@ -115,11 +111,11 @@ export default function SubtitlesSection({ title }) {
                                 </Box>
                             </Box>
 
-                            <Box sx={{ p: 1.5, width: '100%', boxSizing: 'border-box' }}>
-                                <Typography sx={{ color: 'white', fontSize: '14px', textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <Box className="sf-pro" sx={{ p: { xs: 1, sm: 1.5 }, width: '100%', boxSizing: 'border-box' }}>
+                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: { xs: '13px', sm: '14.5px' }, textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {track.title}
                                 </Typography>
-                                <Typography sx={{ color: '#939393', fontSize: '12px', whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: { xs: '11.5px', sm: '12.5px' }, whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {track.author}
                                 </Typography>
                             </Box>

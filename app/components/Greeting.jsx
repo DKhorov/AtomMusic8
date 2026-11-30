@@ -35,11 +35,11 @@ export default function Greeting() {
     }, []);
 
     return (
-        <Box sx={{ px: { xs: 2, sm: 4 }, mb: 4 }}>
-            <Typography sx={{ color: '#a0a0a0', fontSize: '12px', letterSpacing: '1px', mb: 1 }}>
+        <Box sx={{ px: { xs: 2, sm: 4 }, mb: { xs: 2, sm: 4 } }}>
+            <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '11px', sm: '12px' }, letterSpacing: '1px', mb: { xs: 0.5, sm: 1 } }}>
                 ATOMGLIDE MUSIC
             </Typography>
-            <Typography sx={{ color: 'white', fontSize: '32px', fontWeight: 500 }}>
+            <Typography sx={{ color: 'white', fontSize: { xs: '22px', sm: '32px' }, fontWeight: 600, lineHeight: 1.2 }}>
                 {greeting}! {phrase}
             </Typography>
         </Box>

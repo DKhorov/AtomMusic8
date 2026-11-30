@@ -329,7 +329,7 @@ export function MusicProvider({ children }) {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: currentTrack.title || 'Без названия',
                 artist: currentTrack.author || 'Неизвестен',
-                album: currentTrack.album || 'Single',
+                album: currentTrack.album && currentTrack.album.toLowerCase() !== 'single' ? currentTrack.album : '',
                 artwork: artworkUrl ? [{ src: artworkUrl, sizes: '512x512', type: 'image/png' }] : [],
             });
         } catch {}

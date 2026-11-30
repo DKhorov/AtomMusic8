@@ -1,6 +1,6 @@
 "use client";
 
-import { api, refreshAccessToken, startTokenAutoRefresh, stopTokenAutoRefresh } from './axios';
+import { api, startTokenAutoRefresh, stopTokenAutoRefresh } from './axios';
 
 const KEY = 'atmusic:auth';
 
@@ -63,6 +63,15 @@ export async function login(identifier, password) {
 
 export function logout() {
     persist(null);
+}
+
+export function setAuthSession(data) {
+    if (!data) return;
+    persist({
+        accessToken: data.accessToken || null,
+        refreshToken: data.refreshToken || null,
+        user: data.user || null,
+    });
 }
 
 export async function ensureAvatar() {

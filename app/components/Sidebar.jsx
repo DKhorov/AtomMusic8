@@ -279,10 +279,10 @@ const TrackInfo = ({ track, align = 'center' }) => (
             transition={{ duration: 0.18, ease: 'easeOut' }}
             style={{ width: '100%', minWidth: 0, textAlign: align }}
         >
-            <Typography noWrap sx={{ color: 'white', fontSize: '14px', fontWeight: 500 }}>
+            <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: '14px', fontWeight: 600 }}>
                 {track ? track.title : 'Очередь пуста'}
             </Typography>
-            <Typography noWrap sx={{ color: '#a0a0a0', fontSize: '12px' }}>
+            <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: '#a0a0a0', fontSize: '12px' }}>
                 {track ? track.author : 'Выберите трек'}
             </Typography>
         </motion.div>
@@ -318,7 +318,7 @@ const MobileQueueRow = ({ track, idx, isActive, isPlaying, onPlay, onRemove }) =
                     pulse={isActive && isPlaying}
                     onClick={(e) => { e.stopPropagation(); onPlay(idx); }}
                 >
-                    <Typography sx={{ fontSize: '18px', fontFamily: 'arial', fontWeight: 900, lineHeight: 1, color: 'inherit' }}>
+                    <Typography sx={{ fontSize: '18px', fontFamily: "var(--font-benzin), 'Benzin', sans-serif", fontWeight: 700, lineHeight: 1, color: 'inherit' }}>
                         {idx + 1}
                     </Typography>
                 </CircleButton>
@@ -332,11 +332,11 @@ const MobileQueueRow = ({ track, idx, isActive, isPlaying, onPlay, onRemove }) =
                         borderRadius: '20px', pl: 1.5, pr: 0.5, py: 0.4, cursor: 'pointer',
                     }}
                 >
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography noWrap sx={{ color: isActive ? 'black' : 'white', fontSize: '13px', fontWeight: 500, transition: 'color 0.25s ease' }}>
+                    <Box className="sf-pro" sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: isActive ? 'black' : 'white', fontSize: '13px', fontWeight: 600, transition: 'color 0.25s ease' }}>
                             {track.title}
                         </Typography>
-                        <Typography noWrap sx={{ color: isActive ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.45)', fontSize: '11px' }}>
+                        <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", color: isActive ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.45)', fontSize: '11px' }}>
                             {track.author}
                         </Typography>
                     </Box>
@@ -546,7 +546,7 @@ export default function Sidebar() {
     }, [currentIndex, queue?.length]);
 
     if (!mounted) {
-        return <Box sx={{ width: W_COLLAPSED, height: '100%', flexShrink: 0, bgcolor: '#121212' }} />;
+        return <Box sx={{ display: { xs: 'none', sm: 'block' }, width: W_COLLAPSED, height: '100%', flexShrink: 0, bgcolor: '#121212' }} />;
     }
 
     if (isMobile) {
@@ -729,6 +729,7 @@ export default function Sidebar() {
                     {(queue.length === 0 || settings.queue === false) && (
                         <Box sx={{ px: 1, pb: 1, flexShrink: 0 }}>
                             {[
+                                { id: 'search', label: 'Поиск', type: 'search', color: 'amber', seed: 33, to: '/search' },
                                 { id: 'add', label: 'Добавить трек', type: 'plus', color: 'gray', seed: 10, to: '/upload' },
                                 { id: 'new', label: 'Создать плейлист', type: 'playlist', color: 'blue', seed: 25, to: '/playlist/create' },
                                 { id: 'fav', label: 'Избранное', type: 'heart', color: 'pink', seed: 88, to: '/favorites' },
@@ -830,7 +831,7 @@ export default function Sidebar() {
                                                 pulse={isActive && isPlaying}
                                                 onClick={playItem}
                                             >
-                                                <Typography sx={{ fontSize: '18px', fontFamily: 'arial', fontWeight: 900, lineHeight: 1, color: 'inherit' }}>
+                                                <Typography sx={{ fontSize: '18px', fontFamily: "var(--font-benzin), 'Benzin', sans-serif", fontWeight: 700, lineHeight: 1, color: 'inherit' }}>
                                                     {idx + 1}
                                                 </Typography>
                                             </CircleButton>
@@ -852,8 +853,9 @@ export default function Sidebar() {
                                                     }}
                                                 >
                                                     <Typography
+                                                        className="sf-pro"
                                                         noWrap
-                                                        sx={{ color: isActive ? 'black' : 'white', fontSize: '12px', mr: 0.5, flex: 1, minWidth: 0, transition: 'color 0.25s ease' }}
+                                                        sx={{ fontFamily: "var(--font-sf-rounded)", color: isActive ? 'black' : 'white', fontSize: '12px', mr: 0.5, flex: 1, minWidth: 0, transition: 'color 0.25s ease' }}
                                                     >
                                                         {track.title}
                                                     </Typography>

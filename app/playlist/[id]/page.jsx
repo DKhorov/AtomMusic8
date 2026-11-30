@@ -495,9 +495,11 @@ export default function PlaylistDetailPage() {
 
                                     {/* Название и подзаголовок в стиле заглушек из макета */}
                                     <Typography
+                                        className="sf-pro"
                                         noWrap
                                         variant="body2"
                                         sx={{
+                                            fontFamily: "var(--font-sf-rounded)",
                                             color: active ? "#ff4f7b" : "#fff",
                                             fontWeight: 600,
                                             fontSize: "0.95rem",
@@ -508,9 +510,11 @@ export default function PlaylistDetailPage() {
                                     </Typography>
 
                                     <Typography
+                                        className="sf-pro"
                                         noWrap
                                         variant="caption"
                                         sx={{
+                                            fontFamily: "var(--font-sf-rounded)",
                                             color: "rgba(255,255,255,0.5)",
                                             fontSize: "0.8rem",
                                             display: "block"
@@ -591,11 +595,11 @@ export default function PlaylistDetailPage() {
                                     />
 
                                     {/* Название и Исполнитель */}
-                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <Typography noWrap variant="body2" sx={{ color: "#fff", fontWeight: active ? 700 : 500 }}>
+                                    <Box className="sf-pro" sx={{ flex: 1, minWidth: 0 }}>
+                                        <Typography className="sf-pro" noWrap variant="body2" sx={{ fontFamily: "var(--font-sf-rounded)", color: "#fff", fontWeight: active ? 700 : 600 }}>
                                             {track.title}
                                         </Typography>
-                                        <Typography noWrap variant="caption" sx={{ color: "rgba(255,255,255,0.5)" }}>
+                                        <Typography className="sf-pro" noWrap variant="caption" sx={{ fontFamily: "var(--font-sf-rounded)", color: "rgba(255,255,255,0.5)" }}>
                                             {track.author}
                                         </Typography>
                                     </Box>

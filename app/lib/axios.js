@@ -5,14 +5,14 @@
 
 import axios from 'axios';
 
+const API_BASE_URL = 'https://atomglide.of.by/api';
+
 function resolveBaseURL() {
-    const fromEnv = process.env.NEXT_PUBLIC_API_URL;
-    if (fromEnv) return `${fromEnv}/api`;
-    return '/api';
+    return API_BASE_URL;
 }
 
 export const api = axios.create({
-    baseURL: '/api',
+    baseURL: API_BASE_URL,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -71,7 +71,7 @@ export async function refreshAccessToken() {
                 }
                 return accessToken;
             }
-        } catch (err) {
+        } catch {
             // Очищаем невалидные токены
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');
@@ -79,7 +79,7 @@ export async function refreshAccessToken() {
             // ВАЖНО: Редиректим на /login ТОЛЬКО если мы сейчас НЕ на странице логина или регистрации
             if (typeof window !== 'undefined') {
                 const currentPath = window.location.pathname;
-                if (currentPath !== '/login' && currentPath !== '/register') {
+                if (currentPath !== '/login' && currentPath !== '/register' && currentPath !== '/regist') {
                     window.location.href = '/login';
                 }
             }

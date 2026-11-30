@@ -36,7 +36,7 @@ const resolveImageUrl = (path) => {
 export default function UserPlaylistsSection({ title = "Мои плейлисты" }) {
     const router = useRouter();
     const { isAuthed, requestLogin } = useAuth();
-    const musicContext = useMusic ? useMusic() : {};
+    const musicContext = useMusic();
     const { playTrackNow } = musicContext;
 
     const [playlists, setPlaylists] = useState([]);
@@ -109,14 +109,15 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
 
     if (!isAuthed) {
         return (
-            <Box sx={{ mb: 4, px: { xs: 2, sm: 4 } }}>
-                <Typography sx={{ color: "#a0a0a0", fontSize: "14px", mb: 2 }}>{title}</Typography>
-                <ScrollRow gap={{ xs: 1.5, sm: 2 }}>
+            <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+                <Typography sx={{ color: "#a0a0a0", fontSize: { xs: "13px", sm: "14px" }, fontWeight: { xs: 600, sm: 400 }, mb: { xs: 1.25, sm: 2 } }}>{title}</Typography>
+                <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
                     <Box
                         sx={{
-                            width: { xs: "38vw", sm: "180px" },
+                            width: { xs: "34vw", sm: "180px" },
+                            maxWidth: { xs: "150px", sm: "180px" },
                             aspectRatio: "1 / 1",
-                            borderRadius: "4px",
+                            borderRadius: { xs: "8px", sm: "4px" },
                             bgcolor: "#333333",
                             display: "flex",
                             flexDirection: "column",
@@ -144,9 +145,9 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
     }
 
     return (
-        <Box sx={{ mb: 4, px: { xs: 2, sm: 4 } }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography sx={{ color: "#a0a0a0", fontSize: "14px" }}>{title}</Typography>
+        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: { xs: 1.25, sm: 2 } }}>
+                <Typography sx={{ color: "#a0a0a0", fontSize: { xs: "13px", sm: "14px" }, fontWeight: { xs: 600, sm: 400 } }}>{title}</Typography>
                 <Link href="/playlists" style={{ textDecoration: "none" }}>
                     <Button
                         variant="outlined"
@@ -166,15 +167,16 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
             </Box>
 
             {loading ? (
-                <ScrollRow gap={{ xs: 1.5, sm: 2 }}>
+                <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
                     {[...Array(5)].map((_, i) => (
                         <Box
                             key={i}
                             sx={{
-                                width: { xs: "38vw", sm: "180px" },
+                                width: { xs: "34vw", sm: "180px" },
+                                maxWidth: { xs: "150px", sm: "180px" },
                                 aspectRatio: "1 / 1",
                                 bgcolor: "#333333",
-                                borderRadius: "4px",
+                                borderRadius: { xs: "8px", sm: "4px" },
                                 flexShrink: 0,
                             }}
                         />
@@ -184,9 +186,9 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
                 <Box
                     sx={{
                         textAlign: "center",
-                        py: 4,
+                        py: { xs: 2.5, sm: 4 },
                         px: 2,
-                        borderRadius: "4px",
+                        borderRadius: { xs: "10px", sm: "4px" },
                         bgcolor: "#141418",
                     }}
                 >

@@ -85,10 +85,10 @@ export default function TrackNotification() {
                             Сейчас играет
                         </Typography>
                     </Box>
-                    <Typography noWrap sx={{ fontSize: '15px', fontWeight: 600, color: '#fff' }}>
+                    <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", fontSize: '15px', fontWeight: 600, color: '#fff' }}>
                         {shown?.title}
                     </Typography>
-                    <Typography noWrap sx={{ fontSize: '13px', color: '#a0a0a0' }}>
+                    <Typography className="sf-pro" noWrap sx={{ fontFamily: "var(--font-sf-rounded)", fontSize: '13px', color: '#a0a0a0' }}>
                         {shown?.author}
                     </Typography>
                 </Box>

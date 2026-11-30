@@ -1,23 +1,75 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import MainLayout from "./components/MainLayout";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const benzin = localFont({
+  variable: "--font-benzin",
+  display: "swap",
+  src: [
+    { path: "./fonts/benzin-medium.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/benzin-medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/benzin-bold.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/benzin-bold.ttf", weight: "700", style: "normal" },
+    { path: "./fonts/benzin-bold.ttf", weight: "800", style: "normal" },
+    { path: "./fonts/benzin-bold.ttf", weight: "900", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
-  title: "Atom Music",
-  description: "Музыкальный плеер Atom Music: поток, очередь, избранное и субтитры.",
-  applicationName: "Atom Music",
+  metadataBase: new URL("https://music.atomglide.com"),
+  title: {
+    default: "AtomGlide Music — Пользовательская медиатека и плеер",
+    template: "%s · AtomGlide Music",
+  },
+  description:
+    "AtomGlide Music — пользовательская медиатека, поток треков, плейлисты и синхронизированные субтитры.",
+  applicationName: "AtomGlide Music",
+  keywords: [
+    "AtomGlide Music",
+    "AtomGlide",
+    "музыкальный плеер",
+    "медиатека",
+    "субтитры",
+    "плейлисты",
+  ],
+  authors: [{ name: "AtomGlide Labs" }],
+  creator: "AtomGlide Labs",
+  icons: {
+    icon: [{ url: "/7.png", type: "image/png" }],
+    shortcut: [{ url: "/7.png", type: "image/png" }],
+    apple: [{ url: "/7.png", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    url: "https://music.atomglide.com",
+    siteName: "AtomGlide Music",
+    title: "AtomGlide Music — Пользовательская медиатека и плеер",
+    description:
+      "Пользовательская медиатека, поток треков, плейлисты и синхронизированные субтитры.",
+    images: [
+      {
+        url: "/7.png",
+        width: 512,
+        height: 512,
+        alt: "AtomGlide Music",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "AtomGlide Music",
+    description:
+      "Пользовательская медиатека, поток треков, плейлисты и синхронизированные субтитры.",
+    images: ["/7.png"],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "AtomGlide Music",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +81,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="ru" className={`${benzin.variable} ${benzin.className}`}>
+      <head>
+        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/sf-pro-rounded" />
+        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/sf-pro-display" />
+      </head>
       <body>
         <AppRouterCacheProvider options={{ key: 'mui' }}>
           <MainLayout>{children}</MainLayout>

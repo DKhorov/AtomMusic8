@@ -1,6 +1,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-sf-rounded: ui-rounded, 'SF Pro Rounded', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,7 +27,8 @@ body {
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-benzin), 'Benzin', sans-serif;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -35,6 +37,21 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+}
+
+.sf-pro,
+.sf-pro *,
+input,
+textarea,
+select,
+[contenteditable="true"],
+input::placeholder,
+textarea::placeholder,
+.MuiInputBase-root,
+.MuiInputBase-input,
+.MuiInputLabel-root,
+.MuiFormHelperText-root {
+  font-family: var(--font-sf-rounded) !important;
 }
 
 a {

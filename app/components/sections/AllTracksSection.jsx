@@ -174,7 +174,7 @@ export default function AllTracksSection({ title }) {
 
                             <Typography
                                 noWrap
-                                title={track.album || 'Single'}
+                                title={track.album && track.album.toLowerCase() !== 'single' ? track.album : ''}
                                 sx={{
                                     display: { xs: 'none', md: 'block' },
                                     width: 180,
@@ -186,7 +186,7 @@ export default function AllTracksSection({ title }) {
                                     whiteSpace: 'nowrap',
                                 }}
                             >
-                                {track.album || 'Single'}
+                                {track.album && track.album.toLowerCase() !== 'single' ? track.album : ''}
                             </Typography>
 
                             <Box className="row-actions" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0, opacity: { xs: 1, sm: 0 }, transition: 'opacity 0.2s' }}>

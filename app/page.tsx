@@ -1,10 +1,13 @@
 import Box from '@mui/material/Box';
 import Greeting from './components/Greeting';
+import TrackSearchBar from './components/TrackSearchBar';
 import PlaylistsSection from './components/sections/PlaylistsSection';
+import MyUploadsSection from './components/sections/MyUploadsSection';
 import UserPlaylistsSection from './components/sections/UserPlaylistsSection';
 import WaveSection from './components/sections/WaveSection';
 import SubtitlesSection from './components/sections/SubtitlesSection';
-import AllTracksSection from './components/sections/AllTracksSection';
+import BotPromoSection from './components/sections/BotPromoSection';
+import SiteFooter from './components/sections/SiteFooter';
 
 export default function Page() {
   return (
@@ -14,17 +17,23 @@ export default function Page() {
               overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column',
-              pt: 6,
+              pt: { xs: 'calc(14px + env(safe-area-inset-top, 0px))', sm: 6 },
+              pb: 0,
+              WebkitOverflowScrolling: 'touch',
               '&::-webkit-scrollbar': { display: 'none' }
             }}
         >
           <Greeting />
+          <TrackSearchBar />
 
           <PlaylistsSection title="Главная" />
+          <MyUploadsSection title="Мои загрузки" />
           <UserPlaylistsSection title="Мои плейлисты" />
-          <WaveSection title="Твоя волна" />
+          <WaveSection title="Треки которые слушают сейчас" />
           <SubtitlesSection title="Треки с субтитрами" />
-          <AllTracksSection title="Все треки" />
+
+          <BotPromoSection />
+          <SiteFooter />
         </Box>
   );
 }
