@@ -550,6 +550,9 @@ export default function Sidebar() {
     }
 
     if (isMobile) {
+        if (!currentTrack) {
+            return null;
+        }
         return (
             <>
                 <motion.div

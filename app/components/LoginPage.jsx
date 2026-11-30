@@ -42,7 +42,8 @@ export default function LoginPage() {
     return (
         <Box
             sx={{
-                minHeight: '100dvh',
+                height: '100%',
+                minHeight: '100%',
                 width: '100%',
                 bgcolor: '#111111',
                 display: 'flex',
@@ -50,6 +51,7 @@ export default function LoginPage() {
                 justifyContent: 'center',
                 p: { xs: 0, sm: 3 },
                 overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
             }}
@@ -61,12 +63,12 @@ export default function LoginPage() {
                 sx={{
                     width: '100%',
                     maxWidth: { xs: '100%', sm: 480 },
-                    minHeight: { xs: '100dvh', sm: 'auto' },
+                    minHeight: { xs: '100%', sm: 'auto' },
                     bgcolor: '#1b1b1b',
                     borderRadius: { xs: 0, sm: '24px' },
-                    px: { xs: 3, sm: 6 },
+                    px: { xs: 3.5, sm: 6 },
                     pt: { xs: 5, sm: 6 },
-                    pb: { xs: 4, sm: 5 },
+                    pb: { xs: 'calc(32px + env(safe-area-inset-bottom, 0px))', sm: 5 },
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: { xs: 'center', sm: 'flex-start' },

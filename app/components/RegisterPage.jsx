@@ -227,14 +227,17 @@ export default function RegisterPage() {
         <Box
             sx={{
                 flexGrow: 1,
-                minHeight: '100dvh',
+                height: '100%',
+                minHeight: '100%',
                 overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehaviorY: 'contain',
                 bgcolor: { xs: '#0C0C0C', sm: '#000' },
                 color: '#fff',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: { xs: 'stretch', sm: 'center' },
+                justifyContent: { xs: 'flex-start', sm: 'center' },
                 px: { xs: 0, sm: 3 },
                 py: { xs: 0, sm: 4 },
                 backgroundImage: {
@@ -248,7 +251,7 @@ export default function RegisterPage() {
                 sx={{
                     width: '100%',
                     maxWidth: { xs: '100%', sm: 580 },
-                    minHeight: { xs: '100dvh', sm: 'auto' },
+                    minHeight: { xs: '100%', sm: 'auto' },
                     display: 'flex',
                     flexDirection: 'column',
                 }}
@@ -335,7 +338,7 @@ export default function RegisterPage() {
                     </Box>
 
                     {/* Контент шага */}
-                    <Box sx={{ p: { xs: 2.5, sm: 4.5 }, display: 'flex', flexDirection: 'column', gap: 2.25, flex: 1 }}>
+                    <Box sx={{ p: { xs: 3, sm: 4.5 }, display: 'flex', flexDirection: 'column', gap: { xs: 2.5, sm: 2.25 }, flex: 1 }}>
                         {currentStep.id !== 'done' && (
                             <Box>
                                 <Typography sx={{ fontSize: { xs: '21px', sm: '24px' }, fontWeight: 700, mb: 0.5, fontFamily: BENZIN_FONT }}>
@@ -741,7 +744,7 @@ export default function RegisterPage() {
 
                 {/* Ссылка на вход для тех, у кого уже есть аккаунт */}
                 {currentStep.id !== 'done' && (
-                    <Box sx={{ textAlign: 'center', mt: { xs: 0, sm: 2 }, py: { xs: 2, sm: 0 }, bgcolor: { xs: '#0C0C0C', sm: 'transparent' } }}>
+                    <Box sx={{ textAlign: 'center', mt: { xs: 0, sm: 2 }, pt: { xs: 1, sm: 0 }, pb: { xs: 'calc(28px + env(safe-area-inset-bottom, 0px))', sm: 0 }, bgcolor: { xs: '#0C0C0C', sm: 'transparent' } }}>
                         <Button
                             type="button"
                             onClick={() => router.push('/login')}
