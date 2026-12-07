@@ -79,7 +79,7 @@ export async function refreshAccessToken() {
             // ВАЖНО: Редиректим на /login ТОЛЬКО если мы сейчас НЕ на странице логина или регистрации
             if (typeof window !== 'undefined') {
                 const currentPath = window.location.pathname;
-                if (currentPath !== '/login' && currentPath !== '/register' && currentPath !== '/regist') {
+                if (currentPath !== '/login' && currentPath !== '/register' && currentPath !== '/regist' && currentPath !== '/create-account') {
                     window.location.href = '/login';
                 }
             }

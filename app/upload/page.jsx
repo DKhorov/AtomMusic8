@@ -11,6 +11,7 @@ import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
+import PageLogo from "../components/PageLogo";
 import { api } from "../lib/axios";
 import { useAuth } from "../context/AuthContext";
 import { useMusic } from "../context/MusicContext";
@@ -361,6 +362,7 @@ export default function UploadPage() {
                 WebkitOverflowScrolling: "touch",
                 "&::-webkit-scrollbar": { display: "none" },
                 scrollbarWidth: "none",
+                mt:2,
             }}
         >
             <Box
@@ -368,20 +370,15 @@ export default function UploadPage() {
                     maxWidth: 480,
                     mx: "auto",
                     width: "100%",
-                    px: { xs: 2, sm: 3 },
-                    pt: { xs: "calc(12px + env(safe-area-inset-top, 0px))", sm: 4 },
-                    pb: 4,
+                    px: { xs: 3.5, sm: 3 },
+                    pt: { xs: "calc(28px + env(safe-area-inset-top, 0px))", sm: 4 },
+                    pb: 6,
                     color: "#fff",
                 }}
             >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
-                    <IconButton
-                        onClick={() => router.push("/")}
-                        sx={{ color: "#a0a0a0", "&:hover": { color: "#fff", bgcolor: "rgba(255,255,255,0.06)" } }}
-                    >
-                        <ArrowBackRoundedIcon />
-                    </IconButton>
-                    <Typography sx={{ fontSize: { xs: "20px", sm: "24px" }, fontWeight: 700 }}>
+                <PageLogo mb={2.5} />
+                <Box sx={{ mb: 2.5 }}>
+                    <Typography sx={{ fontSize: { xs: "22px", sm: "26px" }, fontWeight: 700 }}>
                         Загрузить трек
                     </Typography>
                 </Box>

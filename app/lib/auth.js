@@ -74,6 +74,18 @@ export function setAuthSession(data) {
     });
 }
 
+export function updateAuthUser(patch) {
+    const tokens = getAuthSnapshot();
+    if (!tokens || !patch) return;
+    persist({
+        ...tokens,
+        user: {
+            ...(tokens.user || {}),
+            ...patch,
+        },
+    });
+}
+
 export async function ensureAvatar() {
     const tokens = getAuthSnapshot();
     const username = tokens?.user?.username;

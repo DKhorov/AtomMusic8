@@ -9,6 +9,7 @@ import {
     CaretLeft,
     CaretRight,
     CaretUp,
+    ClockCounterClockwise,
     CloudArrowUp,
     CursorClick,
     DotsSixVertical,
@@ -27,15 +28,22 @@ import {
     PlayCircle,
     Playlist,
     Plus,
+    Question,
     Queue,
     Repeat,
+    RepeatOnce,
     Rewind,
+    ShareNetwork,
+    Shuffle,
     SignOut,
     SkipBack,
     SkipForward,
+    SlidersHorizontal,
     Sparkle,
     SpeakerHigh,
+    SpeakerSlash,
     Subtitles,
+    Timer,
     Trash,
     Upload,
     User,
@@ -132,3 +140,11 @@ export const DragIndicatorRoundedIcon = makeIcon(DotsSixVertical, 'bold');
 export const EditRoundedIcon = makeIcon(Pencil, 'bold');
 export const ChevronRightRoundedIcon = makeIcon(CaretRight, 'bold');
 export const SearchRoundedIcon = makeIcon(MagnifyingGlass, 'bold');
+export const ShuffleRoundedIcon = makeIcon(Shuffle, 'bold');
+export const RepeatOneRoundedIcon = makeIcon(RepeatOnce, 'bold');
+export const TimerRoundedIcon = makeIcon(Timer, 'bold');
+export const ShareRoundedIcon = makeIcon(ShareNetwork, 'bold');
+export const VolumeOffRoundedIcon = makeIcon(SpeakerSlash, 'fill');
+export const EqSlidersRoundedIcon = makeIcon(SlidersHorizontal, 'bold');
+export const HistoryRoundedIcon = makeIcon(ClockCounterClockwise, 'bold');
+export const QuestionRoundedIcon = makeIcon(Question, 'bold');

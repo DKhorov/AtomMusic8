@@ -9,6 +9,7 @@ import Link from "next/link";
 import IconButton from "@mui/material/IconButton";
 import { useRouter } from "next/navigation";
 import { api } from "../../lib/axios";
+import { getCachedPlaylists, setCachedPlaylists, shouldRefreshPlaylists, isClientHydrated } from "../../lib/homeCache";
 import { useAuth } from "../../context/AuthContext";
 import { useMusic } from "../../context/MusicContext";
 import {
@@ -39,8 +40,8 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
     const musicContext = useMusic();
     const { playTrackNow } = musicContext;
 
-    const [playlists, setPlaylists] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [playlists, setPlaylists] = useState(() => (isClientHydrated() ? getCachedPlaylists() || [] : []));
+    const [loading, setLoading] = useState(() => (isClientHydrated() ? getCachedPlaylists() === null : true));
 
     useEffect(() => {
         const loadPlaylists = async () => {
@@ -48,6 +49,12 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
                 setPlaylists([]);
                 setLoading(false);
                 return;
+            }
+            const cached = getCachedPlaylists();
+            if (cached) {
+                setPlaylists(cached);
+                setLoading(false);
+                if (!shouldRefreshPlaylists()) return;
             }
             try {
                 const res = await api.get("/music/playlists");
@@ -67,6 +74,7 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
                     };
                 });
 
+                setCachedPlaylists(normalized);
                 setPlaylists(normalized);
             } catch (err) {
                 console.error("Ошибка загрузки плейлистов:", err);
@@ -109,7 +117,7 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
 
     if (!isAuthed) {
         return (
-            <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+            <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 3.5, sm: 4 } }}>
                 <Typography sx={{ color: "#a0a0a0", fontSize: { xs: "13px", sm: "14px" }, fontWeight: { xs: 600, sm: 400 }, mb: { xs: 1.25, sm: 2 } }}>{title}</Typography>
                 <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
                     <Box
@@ -145,7 +153,7 @@ export default function UserPlaylistsSection({ title = "Мои плейлист�
     }
 
     return (
-        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
+        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 3.5, sm: 4 } }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: { xs: 1.25, sm: 2 } }}>
                 <Typography sx={{ color: "#a0a0a0", fontSize: { xs: "13px", sm: "14px" }, fontWeight: { xs: 600, sm: 400 } }}>{title}</Typography>
                 <Link href="/playlists" style={{ textDecoration: "none" }}>

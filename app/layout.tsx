@@ -75,6 +75,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: "#121212",
 };
@@ -82,10 +85,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={`${benzin.variable} ${benzin.className}`}>
-      <head>
-        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/sf-pro-rounded" />
-        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/sf-pro-display" />
-      </head>
       <body>
         <AppRouterCacheProvider options={{ key: 'mui' }}>
           <MainLayout>{children}</MainLayout>

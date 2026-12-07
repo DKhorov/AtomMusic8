@@ -8,9 +8,12 @@ import Switch from '@mui/material/Switch';
 import Slider from '@mui/material/Slider';
 import Dialog from '@mui/material/Dialog';
 import Snackbar from '@mui/material/Snackbar';
-import { ArrowBackRoundedIcon, TouchAppRoundedIcon, NotificationsRoundedIcon, SkipNextRoundedIcon, RepeatRoundedIcon, SubtitlesRoundedIcon, VolumeUpRoundedIcon, PlayCircleOutlineRoundedIcon, PlaylistPlayRoundedIcon, SwapVertRoundedIcon, SlowMotionVideoRoundedIcon, DeleteOutlineRoundedIcon } from './icons';
+import { ArrowBackRoundedIcon, TouchAppRoundedIcon, NotificationsRoundedIcon, SkipNextRoundedIcon, RepeatRoundedIcon, SubtitlesRoundedIcon, VolumeUpRoundedIcon, PlayCircleOutlineRoundedIcon, PlaylistPlayRoundedIcon, SwapVertRoundedIcon, SlowMotionVideoRoundedIcon, DeleteOutlineRoundedIcon, ShuffleRoundedIcon, EqSlidersRoundedIcon, TimerRoundedIcon } from './icons';
 import { saveStoredSettings, resetStoredSettings } from '../lib/settings';
+import { EQ_PRESETS } from '../lib/equalizer';
 import { useSettings } from '../context/SettingsContext';
+import { useMusic } from '../context/MusicContext';
+import PageLogo from './PageLogo';
 
 const switchSx = {
     '& .MuiSwitch-track': {
@@ -84,6 +87,7 @@ function SectionCard({ children }) {
 export default function SettingsPage() {
     const router = useRouter();
     const settings = useSettings();
+    const { sleepTimerRemaining, setSleepTimer, eqPreset, setEqPreset } = useMusic();
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [cleared, setCleared] = useState(false);
 
@@ -91,6 +95,12 @@ export default function SettingsPage() {
 
     const volume = typeof settings.volume === 'number' ? settings.volume : 1;
     const animationsOn = settings.reduceMotion !== true;
+    const formatSleep = (sec) => {
+        if (!sec || sec <= 0) return 'Выключен';
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `Пауза через ${m}:${String(s).padStart(2, '0')}`;
+    };
 
     const handleClear = () => {
         resetStoredSettings();
@@ -103,26 +113,15 @@ export default function SettingsPage() {
             sx={{
                 flexGrow: 1,
                 overflowY: 'auto',
-                pt: { xs: 3, sm: 6 },
+                pt: { xs: 'calc(28px + env(safe-area-inset-top, 0px))', sm: 5 },
                 pb: 8,
-                px: { xs: 3, sm: 6 },
+                px: { xs: 3.5, sm: 6 },
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
             }}
         >
-            <Box sx={{ maxWidth: 720 }}>
-                <Button
-                    onClick={() => router.push('/')}
-                    startIcon={<ArrowBackRoundedIcon />}
-                    sx={{
-                        color: '#a0a0a0', textTransform: 'none',
-                        fontSize: '13px', fontWeight: 500,
-                        mb: 2, ml: -1,
-                        '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.04)' },
-                    }}
-                >
-                    На главную
-                </Button>
+            <Box sx={{ maxWidth: 720, width: '100%', mx: 'auto' }}>
+                <PageLogo mb={2.5} />
 
                 <Typography sx={{ color: '#fff', fontSize: { xs: '26px', sm: '32px' }, fontWeight: 700, letterSpacing: '-0.5px' }}>
                     Настройки
@@ -146,8 +145,91 @@ export default function SettingsPage() {
                         label="Цикличная игра"
                         hint="После последнего трека начинать список заново"
                         checked={settings.loop !== false}
-                        onChange={(e) => update('loop', e.target.checked)}
+                        onChange={(e) => saveStoredSettings({ ...settings, loop: e.target.checked, repeatMode: e.target.checked ? 'all' : 'off' })}
                     />
+                    <Divider />
+                    <SettingRow
+                        icon={<ShuffleRoundedIcon />}
+                        label="Перемешивание (Shuffle)"
+                        hint="Воспроизводить треки в случайном порядке"
+                        checked={Boolean(settings.shuffle)}
+                        onChange={(e) => update('shuffle', e.target.checked)}
+                    />
+                    <Divider />
+                    <Box sx={{ py: 1.6, px: 0.5 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
+                            <Box sx={iconBoxSx}><EqSlidersRoundedIcon /></Box>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500 }}>Эквалайзер</Typography>
+                                <Typography sx={{ color: '#939393', fontSize: '12.5px', mt: 0.25 }}>Пресет звучания для плеера</Typography>
+                            </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pl: { xs: 0, sm: 7 } }}>
+                            {EQ_PRESETS.map((preset) => {
+                                const active = eqPreset === preset.id;
+                                return (
+                                    <Button
+                                        key={preset.id}
+                                        type="button"
+                                        size="small"
+                                        onClick={() => setEqPreset(preset.id)}
+                                        sx={{
+                                            borderRadius: '999px',
+                                            px: 1.75,
+                                            py: 0.5,
+                                            fontSize: '12.5px',
+                                            fontWeight: 600,
+                                            textTransform: 'none',
+                                            bgcolor: active ? '#fff' : 'rgba(255,255,255,0.07)',
+                                            color: active ? '#000' : '#d4d4d8',
+                                            '&:hover': { bgcolor: active ? '#e5e5e5' : 'rgba(255,255,255,0.14)' },
+                                        }}
+                                    >
+                                        {preset.label}
+                                    </Button>
+                                );
+                            })}
+                        </Box>
+                    </Box>
+                    <Divider />
+                    <Box sx={{ py: 1.6, px: 0.5 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
+                            <Box sx={iconBoxSx}><TimerRoundedIcon /></Box>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography sx={{ color: '#fff', fontSize: '15px', fontWeight: 500 }}>Таймер сна</Typography>
+                                <Typography sx={{ color: '#939393', fontSize: '12.5px', mt: 0.25 }}>{formatSleep(sleepTimerRemaining)}</Typography>
+                            </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pl: { xs: 0, sm: 7 } }}>
+                            {[
+                                { label: 'Выкл', min: 0 },
+                                { label: '15 мин', min: 15 },
+                                { label: '30 мин', min: 30 },
+                                { label: '45 мин', min: 45 },
+                                { label: '60 мин', min: 60 },
+                            ].map((opt) => (
+                                <Button
+                                    key={opt.min}
+                                    type="button"
+                                    size="small"
+                                    onClick={() => setSleepTimer(opt.min)}
+                                    sx={{
+                                        borderRadius: '999px',
+                                        px: 1.75,
+                                        py: 0.5,
+                                        fontSize: '12.5px',
+                                        fontWeight: 600,
+                                        textTransform: 'none',
+                                        bgcolor: opt.min === 0 && sleepTimerRemaining === 0 ? '#fff' : 'rgba(255,255,255,0.07)',
+                                        color: opt.min === 0 && sleepTimerRemaining === 0 ? '#000' : '#d4d4d8',
+                                        '&:hover': { bgcolor: 'rgba(255,255,255,0.16)' },
+                                    }}
+                                >
+                                    {opt.label}
+                                </Button>
+                            ))}
+                        </Box>
+                    </Box>
                     <Divider />
                     <SettingRow
                         icon={<SubtitlesRoundedIcon />}
@@ -271,7 +353,7 @@ export default function SettingsPage() {
                                 Atom Music
                             </Typography>
                             <Box sx={{ bgcolor: 'rgba(255,255,255,0.08)', borderRadius: '999px', px: 1.2, py: 0.2 }}>
-                                <Typography sx={{ color: '#bdbdbd', fontSize: '11px', fontWeight: 600 }}>v0.1.0</Typography>
+                                <Typography sx={{ color: '#bdbdbd', fontSize: '11px', fontWeight: 600 }}>v26.12</Typography>
                             </Box>
                         </Box>
                         <Typography sx={{ color: '#939393', fontSize: '12.5px', mt: 1, lineHeight: 1.6 }}>
@@ -279,6 +361,26 @@ export default function SettingsPage() {
                             Полный плеер в стиле Apple — отдельная версия для компьютера и для телефона,
                             метаданные трека уходят в панель управления iPhone и AirPlay.
                         </Typography>
+                        <Typography sx={{ color: '#fff', fontSize: '13px', fontWeight: 600, mt: 2, mb: 0.75 }}>
+                            Что нового в 26.12
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                            {[
+                                '1) Перемешивание (Shuffle) и режимы повтора (выкл / очередь / один трек).',
+                                '2) Эквалайзер с 5 пресетами звучания и таймер сна на 15–60 минут.',
+                                '3) История прослушиваний «Недавно слушали» и кэширование главной без дёрганий.',
+                                '4) Кнопки «Раскрыть полностью» с сеткой и пагинацией в разделах главной.',
+                                '5) Шеринг треков и плейлистов по ссылке (deep-link) и глобальные горячие клавиши.',
+                                '6) Обновлённый профиль с полной информацией об аккаунте, сессиями и редактированием.',
+                                '7) Полная блокировка случайного зума, просторные экраны входа и регистрации без плеера.',
+                                '8) Мгновенное открытие фулл-плеера с первого нажатия, плотный фон и заглушка «?» без обложки.',
+                                '9) Единая шапка с логотипом и кнопкой «На главную» на всех страницах + PWA-манифест.',
+                            ].map((item) => (
+                                <Typography key={item} sx={{ color: '#939393', fontSize: '12.5px', lineHeight: 1.5, fontFamily: 'var(--font-sf-rounded)' }}>
+                                    {item}
+                                </Typography>
+                            ))}
+                        </Box>
                         <Typography sx={{ color: '#6f6f6f', fontSize: '12px', mt: 1.5 }}>
                             Next.js · React · MUI
                         </Typography>

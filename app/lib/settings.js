@@ -12,6 +12,9 @@ export const DEFAULT_SETTINGS = {
     subtitles: true,
     feedAutoscroll: true,
     loop: true,
+    repeatMode: "all", // 'off' | 'all' | 'one'
+    shuffle: false,
+    eqPreset: "flat", // 'flat' | 'bass' | 'vocal' | 'night' | 'electronic'
     volume: 1,
 };
 

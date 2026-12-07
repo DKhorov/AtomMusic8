@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowBackRoundedIcon, PlayArrowRoundedIcon, HeadphonesRoundedIcon, GraphicEqRoundedIcon, DeleteOutlineRoundedIcon, FavoriteRoundedIcon, FavoriteBorderRoundedIcon } from './icons';
 import Image from 'next/image';
 import TrackCover from './TrackCover';
+import PageLogo from './PageLogo';
 import { PixelHeartIcon } from './PixelCover';
 import { useMusic } from '../context/MusicContext';
 import { useAuth } from '../context/AuthContext';
@@ -80,26 +81,16 @@ export default function FavoritesPage() {
                 overflowY: 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                pt: 6,
+                pt: { xs: 'calc(28px + env(safe-area-inset-top, 0px))', sm: 5 },
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
             }}
         >
-            <Box sx={{ px: { xs: 3, sm: 6 }, mb: 2 }}>
-                <Button
-                    onClick={() => router.push('/')}
-                    startIcon={<ArrowBackRoundedIcon />}
-                    sx={{
-                        color: '#a0a0a0', textTransform: 'none',
-                        fontSize: '13px', fontWeight: 500,
-                        '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.04)' },
-                    }}
-                >
-                    На главную
-                </Button>
+            <Box sx={{ px: { xs: 3.5, sm: 6 } }}>
+                <PageLogo mb={2.5} />
             </Box>
 
-            <Box sx={{ px: { xs: 3, sm: 6 }, mb: 4, display: 'flex', alignItems: 'flex-end', gap: 3 }}>
+            <Box sx={{ px: { xs: 3.5, sm: 6 }, mb: 4, display: 'flex', alignItems: 'flex-end', gap: 3 }}>
                 <Box
                     sx={{
                         position: 'relative',

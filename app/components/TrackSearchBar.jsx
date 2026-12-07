@@ -46,13 +46,43 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
     const settings = useSettings();
 
     const [query, setQuery] = useState(initialQuery);
+    const [resultsOpen, setResultsOpen] = useState(Boolean(initialQuery));
     const [yandexTracks, setYandexTracks] = useState([]);
-    const [yandexConfigured, setYandexConfigured] = useState(true);
     const [loadingYandex, setLoadingYandex] = useState(false);
     const [yandexError, setYandexError] = useState("");
     const [pendingTrack, setPendingTrack] = useState(null);
 
     const abortRef = useRef(null);
+    const containerRef = useRef(null);
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+        if (!resultsOpen) return;
+
+        const handlePointerDown = (e) => {
+            const root = containerRef.current;
+            if (!root || !(e.target instanceof Node)) return;
+            if (e.target.closest?.(".MuiDialog-root")) return;
+            if (!root.contains(e.target)) {
+                setResultsOpen(false);
+                inputRef.current?.blur();
+            }
+        };
+
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") {
+                setResultsOpen(false);
+                inputRef.current?.blur();
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [resultsOpen]);
 
     useEffect(() => {
         if (!isAuthed || tracks.length > 0) return;
@@ -107,7 +137,6 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
                 });
                 const data = await res.json();
                 if (controller.signal.aborted) return;
-                setYandexConfigured(data.yandexConfigured !== false);
                 setYandexTracks(Array.isArray(data.tracks) ? data.tracks : []);
                 if (data.error && !res.ok) {
                     setYandexError(data.error);
@@ -154,7 +183,7 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
     const combinedCount = atomglideMatches.length + yandexTracks.length;
 
     return (
-        <Box sx={{ px: { xs: 2, sm: 4 }, mb: { xs: 2.5, sm: 4 } }}>
+        <Box ref={containerRef} sx={{ px: { xs: 3.5, sm: 4 }, mb: { xs: 2.5, sm: 4 } }}>
             <Box
                 sx={{
                     display: "flex",
@@ -175,8 +204,20 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
                 <SearchRoundedIcon sx={{ fontSize: 19, color: "rgba(255,255,255,0.55)" }} />
                 <InputBase
                     className="sf-pro"
+                    inputRef={inputRef}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => setResultsOpen(true)}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setResultsOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                            e.preventDefault();
+                            setResultsOpen(false);
+                            inputRef.current?.blur();
+                        }
+                    }}
                     autoFocus={autoFocus}
                     placeholder="Поиск по медиатеке пользователей..."
                     inputProps={{ "aria-label": "Поиск по медиатеке пользователей", className: "sf-pro" }}
@@ -211,7 +252,7 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
                 Медиатека пользователей — треки, загруженные участниками сообщества и найденные в открытом аудиоиндексе.
             </Typography>
 
-            {trimmed.length > 0 && (
+            {resultsOpen && trimmed.length > 0 && (
                 <Box
                     sx={{
                         mt: 1.5,
@@ -436,12 +477,6 @@ export default function TrackSearchBar({ autoFocus = false, initialQuery = "" })
                                 {trimmed.length < 2
                                     ? "Введите минимум 2 символа для поиска"
                                     : "Ничего не найдено — попробуйте другой запрос"}
-                            </Typography>
-                        )}
-
-                        {!loadingYandex && !yandexConfigured && (
-                            <Typography sx={{ color: "rgba(255,255,255,0.45)", fontSize: "11px", textAlign: "center", py: 1, px: 1.5 }}>
-                                Поиск по пользовательской медиатеке активен. Для расширенного внешнего индекса добавьте токен доступа в .env.local.
                             </Typography>
                         )}
 

@@ -263,8 +263,9 @@ export default function RegisterPage() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         mb: { xs: 0, sm: 1.5 },
-                        px: { xs: 2, sm: 0 },
-                        py: { xs: 1.25, sm: 0 },
+                        px: { xs: 2.5, sm: 0 },
+                        pt: { xs: 'calc(14px + env(safe-area-inset-top, 0px))', sm: 0 },
+                        pb: { xs: 1.5, sm: 0 },
                         bgcolor: { xs: '#121212', sm: 'transparent' },
                         borderBottom: { xs: '1px solid #1e1e1e', sm: 'none' },
                     }}
@@ -276,17 +277,17 @@ export default function RegisterPage() {
                         sx={{
                             color: '#a0a0a0',
                             textTransform: 'none',
-                            fontSize: '14px',
+                            fontSize: '15px',
                             fontWeight: 500,
                             fontFamily: SF_PRO_FONT,
                             px: 1,
-                            minHeight: 40,
+                            minHeight: 42,
                             '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.06)' },
                         }}
                     >
                         Ко входу
                     </Button>
-                    <Typography sx={{ color: '#9ca3af', fontSize: '13px', fontWeight: 600, fontFamily: SF_PRO_FONT }}>
+                    <Typography sx={{ color: '#9ca3af', fontSize: '13.5px', fontWeight: 600, fontFamily: SF_PRO_FONT }}>
                         Шаг {step + 1} из {STEPS.length}
                     </Typography>
                 </Box>
@@ -301,21 +302,21 @@ export default function RegisterPage() {
                         border: { xs: 'none', sm: '1px solid #232323' },
                         borderRadius: { xs: 0, sm: '24px' },
                         boxShadow: { xs: 'none', sm: '0 20px 56px rgba(0,0,0,0.8)' },
-                        overflow: 'hidden',
+                        overflow: { xs: 'visible', sm: 'hidden' },
                         flex: { xs: 1, sm: 'none' },
                         display: 'flex',
                         flexDirection: 'column',
                     }}
                 >
                     {/* Шапка с логотипом и прогресс-баром */}
-                    <Box sx={{ bgcolor: '#121212', px: { xs: 2.5, sm: 4.5 }, pt: { xs: 2.5, sm: 3.5 }, pb: 2.5, borderBottom: '1px solid #232323' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                            <img src="https://music.atomglide.com/7.png" alt="AtomGlide Music" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+                    <Box sx={{ bgcolor: '#121212', px: { xs: 3, sm: 4.5 }, pt: { xs: 3, sm: 3.5 }, pb: 3, borderBottom: '1px solid #232323' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.25 }}>
+                            <img src="/7.png" alt="AtomGlide Music" style={{ width: 34, height: 34, objectFit: 'contain' }} />
                             <Box>
-                                <Typography sx={{ fontWeight: 800, fontSize: { xs: '19px', sm: '21px' }, lineHeight: 1.2, fontFamily: BENZIN_FONT }}>
+                                <Typography sx={{ fontWeight: 800, fontSize: { xs: '20px', sm: '21px' }, lineHeight: 1.2, fontFamily: BENZIN_FONT }}>
                                     Создать Atom ID
                                 </Typography>
-                                <Typography sx={{ color: '#9ca3af', fontSize: '13px', fontFamily: SF_PRO_FONT }}>
+                                <Typography sx={{ color: '#9ca3af', fontSize: '13.5px', fontFamily: SF_PRO_FONT }}>
                                     {currentStep.label}
                                 </Typography>
                             </Box>
@@ -325,7 +326,7 @@ export default function RegisterPage() {
                             variant="determinate"
                             value={progressValue}
                             sx={{
-                                height: 5,
+                                height: 6,
                                 borderRadius: 3,
                                 bgcolor: '#232323',
                                 '& .MuiLinearProgress-bar': {
@@ -338,7 +339,7 @@ export default function RegisterPage() {
                     </Box>
 
                     {/* Контент шага */}
-                    <Box sx={{ p: { xs: 3, sm: 4.5 }, display: 'flex', flexDirection: 'column', gap: { xs: 2.5, sm: 2.25 }, flex: 1 }}>
+                    <Box sx={{ px: { xs: 3, sm: 4.5 }, pt: { xs: 3.5, sm: 4.5 }, pb: { xs: 4, sm: 4.5 }, display: 'flex', flexDirection: 'column', gap: { xs: 3, sm: 2.5 }, flex: 1 }}>
                         {currentStep.id !== 'done' && (
                             <Box>
                                 <Typography sx={{ fontSize: { xs: '21px', sm: '24px' }, fontWeight: 700, mb: 0.5, fontFamily: BENZIN_FONT }}>
@@ -686,7 +687,7 @@ export default function RegisterPage() {
                         )}
 
                         {currentStep.id !== 'done' && (
-                            <Box sx={{ display: 'flex', gap: 1.25, pt: 1 }}>
+                            <Box sx={{ display: 'flex', gap: 1.5, pt: { xs: 2.5, sm: 1.5 }, pb: { xs: 1, sm: 0 }, mt: { xs: 'auto', sm: 0 } }}>
                                 {step > 0 && (
                                     <Button
                                         type="button"
@@ -694,8 +695,8 @@ export default function RegisterPage() {
                                         onClick={handlePrev}
                                         disabled={loading}
                                         sx={{
-                                            minWidth: { xs: '92px', sm: '120px' },
-                                            minHeight: '52px',
+                                            minWidth: { xs: '98px', sm: '124px' },
+                                            minHeight: '54px',
                                             borderRadius: '14px',
                                             color: '#fff',
                                             borderColor: '#333',
@@ -716,7 +717,7 @@ export default function RegisterPage() {
                                     disableElevation
                                     sx={{
                                         flex: 1,
-                                        minHeight: '52px',
+                                        minHeight: '54px',
                                         borderRadius: '14px',
                                         bgcolor: '#fff',
                                         color: '#000',
@@ -734,7 +735,7 @@ export default function RegisterPage() {
                                     ) : currentStep.id === 'verify' ? (
                                         'Подтвердить'
                                     ) : (
-                                        'Далее'
+                                        'Продолжить'
                                     )}
                                 </Button>
                             </Box>
@@ -744,7 +745,7 @@ export default function RegisterPage() {
 
                 {/* Ссылка на вход для тех, у кого уже есть аккаунт */}
                 {currentStep.id !== 'done' && (
-                    <Box sx={{ textAlign: 'center', mt: { xs: 0, sm: 2 }, pt: { xs: 1, sm: 0 }, pb: { xs: 'calc(28px + env(safe-area-inset-bottom, 0px))', sm: 0 }, bgcolor: { xs: '#0C0C0C', sm: 'transparent' } }}>
+                    <Box sx={{ textAlign: 'center', mt: { xs: 0, sm: 2 }, pt: { xs: 1.5, sm: 0 }, pb: { xs: 'calc(44px + env(safe-area-inset-bottom, 0px))', sm: 0 }, bgcolor: { xs: '#0C0C0C', sm: 'transparent' } }}>
                         <Button
                             type="button"
                             onClick={() => router.push('/login')}

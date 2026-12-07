@@ -45,13 +45,14 @@ export default function LoginPage() {
                 height: '100%',
                 minHeight: '100%',
                 width: '100%',
-                bgcolor: '#111111',
+                bgcolor: { xs: '#141414', sm: '#111111' },
                 display: 'flex',
-                alignItems: 'center',
+                alignItems: { xs: 'stretch', sm: 'center' },
                 justifyContent: 'center',
                 p: { xs: 0, sm: 3 },
                 overflowY: 'auto',
                 WebkitOverflowScrolling: 'touch',
+                overscrollBehaviorY: 'contain',
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
             }}
@@ -64,14 +65,14 @@ export default function LoginPage() {
                     width: '100%',
                     maxWidth: { xs: '100%', sm: 480 },
                     minHeight: { xs: '100%', sm: 'auto' },
-                    bgcolor: '#1b1b1b',
+                    bgcolor: { xs: '#141414', sm: '#1b1b1b' },
                     borderRadius: { xs: 0, sm: '24px' },
-                    px: { xs: 3.5, sm: 6 },
-                    pt: { xs: 5, sm: 6 },
-                    pb: { xs: 'calc(32px + env(safe-area-inset-bottom, 0px))', sm: 5 },
+                    px: { xs: 3, sm: 6 },
+                    pt: { xs: 'calc(44px + env(safe-area-inset-top, 0px))', sm: 6 },
+                    pb: { xs: 'calc(48px + env(safe-area-inset-bottom, 0px))', sm: 5 },
                     display: 'flex',
                     flexDirection: 'column',
-                    justifyContent: { xs: 'center', sm: 'flex-start' },
+                    justifyContent: { xs: 'flex-start', sm: 'flex-start' },
                     boxShadow: { xs: 'none', sm: '0 24px 64px rgba(0,0,0,0.45)' },
                 }}
             >
@@ -81,47 +82,46 @@ export default function LoginPage() {
                     sx={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 1.25,
-                        mb: 5,
+                        gap: 1.5,
+                        mb: { xs: 5, sm: 5 },
                         cursor: 'pointer',
                         width: 'fit-content',
                         '&:hover': { opacity: 0.85 },
                         transition: 'opacity 0.15s ease',
                     }}
-          >
-            <Box
-                component="img"
-                src="https://music.atomglide.com/7.png"
-                alt="AtomGlide Music"
-                sx={{
-                    width: 34,
-                    height: 34,
-                    objectFit: 'contain',
-                    display: 'block',
-                    flexShrink: 0,
-                }}
-            />
+                >
+                    <Box
+                        component="img"
+                        src="/7.png"
+                        alt="AtomGlide Music"
+                        sx={{
+                            width: 38,
+                            height: 38,
+                            objectFit: 'contain',
+                            display: 'block',
+                            flexShrink: 0,
+                        }}
+                    />
                     <Typography
                         sx={{
                             color: '#ffffff',
-                            fontSize: '20px',
-                            fontWeight: 500,
+                            fontSize: { xs: '21px', sm: '20px' },
+                            fontWeight: 600,
                             letterSpacing: '-0.02em',
-                lineHeight: 1,
-                            mt:0.2,
+                            lineHeight: 1,
+                            mt: 0.2,
                         }}
                     >
                         AtomGlide Music
                     </Typography>
-
                 </Box>
 
                 {/* Title */}
                 <Typography
                     sx={{
                         color: '#ffffff',
-                        fontSize: '28px',
-                        fontWeight: 600,
+                        fontSize: { xs: '32px', sm: '28px' },
+                        fontWeight: 700,
                         letterSpacing: '-0.02em',
                         lineHeight: 1.15,
                     }}
@@ -131,17 +131,18 @@ export default function LoginPage() {
                 <Typography
                     sx={{
                         color: 'rgba(255,255,255,0.68)',
-                        fontSize: '13.5px',
+                        fontSize: { xs: '15px', sm: '14px' },
                         fontWeight: 400,
-                        mt: 0.75,
-                        mb: 3,
+                        mt: 1,
+                        mb: { xs: 4, sm: 3.5 },
+                        lineHeight: 1.45,
                     }}
                 >
                     Войдите в медиатеку AtomGlide Music
                 </Typography>
 
                 {/* Inputs */}
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 1.75 } }}>
                     <Box
                         component="input"
                         className="sf-pro"
@@ -152,13 +153,13 @@ export default function LoginPage() {
                         autoComplete="username"
                         sx={{
                             width: '100%',
-                            height: 46,
-                            px: 1.75,
-                            bgcolor: '#2c2c2c',
+                            height: { xs: 54, sm: 48 },
+                            px: 2,
+                            bgcolor: '#242426',
                             color: '#ffffff',
-                            border: '1px solid transparent',
-                            borderRadius: '10px',
-                            fontSize: '14px',
+                            border: '1px solid rgba(255,255,255,0.08)',
+                            borderRadius: '14px',
+                            fontSize: '16px',
                             fontFamily: 'var(--font-sf-rounded)',
                             outline: 'none',
                             transition: 'background-color 0.15s ease, border-color 0.15s ease',
@@ -167,14 +168,14 @@ export default function LoginPage() {
                                 opacity: 1,
                             },
                             '&:hover': {
-                                bgcolor: '#323232',
+                                bgcolor: '#2a2a2d',
                             },
                             '&:focus': {
-                                bgcolor: '#2f2f2f',
-                                borderColor: 'rgba(255,255,255,0.22)',
+                                bgcolor: '#28282b',
+                                borderColor: 'rgba(255,255,255,0.35)',
                             },
                             '&:-webkit-autofill': {
-                                WebkitBoxShadow: '0 0 0 100px #2c2c2c inset',
+                                WebkitBoxShadow: '0 0 0 100px #242426 inset',
                                 WebkitTextFillColor: '#ffffff',
                             },
                         }}
@@ -191,14 +192,14 @@ export default function LoginPage() {
                             autoComplete="current-password"
                             sx={{
                                 width: '100%',
-                                height: 46,
-                                pl: 1.75,
-                                pr: 5.5,
-                                bgcolor: '#2c2c2c',
+                                height: { xs: 54, sm: 48 },
+                                pl: 2,
+                                pr: 6,
+                                bgcolor: '#242426',
                                 color: '#ffffff',
-                                border: '1px solid transparent',
-                                borderRadius: '10px',
-                                fontSize: '14px',
+                                border: '1px solid rgba(255,255,255,0.08)',
+                                borderRadius: '14px',
+                                fontSize: '16px',
                                 fontFamily: 'var(--font-sf-rounded)',
                                 outline: 'none',
                                 transition: 'background-color 0.15s ease, border-color 0.15s ease',
@@ -207,14 +208,14 @@ export default function LoginPage() {
                                     opacity: 1,
                                 },
                                 '&:hover': {
-                                    bgcolor: '#323232',
+                                    bgcolor: '#2a2a2d',
                                 },
                                 '&:focus': {
-                                    bgcolor: '#2f2f2f',
-                                    borderColor: 'rgba(255,255,255,0.22)',
+                                    bgcolor: '#28282b',
+                                    borderColor: 'rgba(255,255,255,0.35)',
                                 },
                                 '&:-webkit-autofill': {
-                                    WebkitBoxShadow: '0 0 0 100px #2c2c2c inset',
+                                    WebkitBoxShadow: '0 0 0 100px #242426 inset',
                                     WebkitTextFillColor: '#ffffff',
                                 },
                             }}
@@ -231,7 +232,7 @@ export default function LoginPage() {
                                 transform: 'translateY(-50%)',
                                 background: 'none',
                                 border: 'none',
-                                p: 0.5,
+                                p: 1,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -241,12 +242,12 @@ export default function LoginPage() {
                             }}
                         >
                             {showPassword ? (
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
                                     <circle cx="12" cy="12" r="2.5" />
                                 </svg>
                             ) : (
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M3 10.5c2.2 3.2 5.3 4.8 9 4.8s6.8-1.6 9-4.8" />
                                     <path d="m6.5 14-1.5 2.5" />
                                     <path d="m12 15.5v3" />
@@ -257,67 +258,79 @@ export default function LoginPage() {
                     </Box>
                 </Box>
 
-                <Box sx={{ height: 20 }} />
-
                 {error ? (
-                    <Typography sx={{ color: '#ff6b6b', fontSize: '13px', mb: 1.5 }}>
-                        {error}
-                    </Typography>
+                    <Box
+                        sx={{
+                            mt: 2.5,
+                            p: 1.5,
+                            borderRadius: '12px',
+                            bgcolor: 'rgba(244, 67, 54, 0.12)',
+                            border: '1px solid rgba(244, 67, 54, 0.35)',
+                        }}
+                    >
+                        <Typography sx={{ color: '#ff8a80', fontSize: '14px', fontWeight: 500 }}>
+                            {error}
+                        </Typography>
+                    </Box>
                 ) : null}
 
                 {/* Submit button */}
-                <Button
-                    type="submit"
-                    variant="contained"
-                    disabled={busy}
-                    disableElevation
-                    sx={{
-                        width: '100%',
-                        height: 46,
-                        bgcolor: '#ffffff',
-                        color: '#111111',
-                        borderRadius: '10px',
-                        fontSize: '14.5px',
-                        fontWeight: 600,
-                        textTransform: 'none',
-                        '&:hover': { bgcolor: '#e6e6e6' },
-                        '&:disabled': {
-                            bgcolor: 'rgba(255,255,255,0.45)',
-                            color: 'rgba(17,17,17,0.65)',
-                        },
-                    }}
-                >
-                    {busy ? 'Входим…' : 'Войти'}
-                </Button>
+                <Box sx={{ mt: { xs: 4, sm: 3.5 }, pt: 0.5 }}>
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        disabled={busy}
+                        disableElevation
+                        sx={{
+                            width: '100%',
+                            height: { xs: 54, sm: 48 },
+                            bgcolor: '#ffffff',
+                            color: '#111111',
+                            borderRadius: '14px',
+                            fontSize: '16px',
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            '&:hover': { bgcolor: '#e6e6e6' },
+                            '&:disabled': {
+                                bgcolor: 'rgba(255,255,255,0.45)',
+                                color: 'rgba(17,17,17,0.65)',
+                            },
+                        }}
+                    >
+                        {busy ? 'Входим…' : 'Войти'}
+                    </Button>
+                </Box>
 
                 {/* Register link */}
                 <Box
                     sx={{
-                        mt: 2.25,
+                        mt: 3,
+                        pb: 2,
                         display: 'flex',
                         alignItems: 'center',
+                        justifyContent: { xs: 'center', sm: 'flex-start' },
                         gap: 0.75,
                         flexWrap: 'wrap',
                     }}
                 >
-                    <Typography sx={{ color: 'rgba(255,255,255,0.52)', fontSize: '12.5px' }}>
+                    <Typography sx={{ color: 'rgba(255,255,255,0.58)', fontSize: '14px' }}>
                         Нет аккаунта?
                     </Typography>
                     <Typography
                         component="button"
                         type="button"
-                        onClick={() => router.push('/regist')}
+                        onClick={() => router.push('/register')}
                         sx={{
                             background: 'none',
                             border: 'none',
                             p: 0,
-                            color: '#3b82f6',
-                            fontSize: '12.5px',
-                            fontWeight: 500,
+                            color: '#60a5fa',
+                            fontSize: '14px',
+                            fontWeight: 600,
                             textDecoration: 'underline',
                             textUnderlineOffset: '3px',
                             cursor: 'pointer',
-                            '&:hover': { color: '#60a5fa' },
+                            '&:hover': { color: '#93c5fd' },
                         }}
                     >
                         Создать Atom ID

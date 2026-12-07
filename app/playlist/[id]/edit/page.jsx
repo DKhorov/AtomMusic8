@@ -11,6 +11,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Chip from "@mui/material/Chip";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
+import PageLogo from "../../../components/PageLogo";
 import { api } from "../../../lib/axios";
 import { useAuth } from "../../../context/AuthContext";
 import {
@@ -300,7 +301,8 @@ export default function EditPlaylistPage() {
     }
 
     return (
-        <Box sx={{ flexGrow: 1, overflowY: "auto", px: { xs: 2, sm: 4, md: 6 }, py: 4, maxWidth: 840, mx: "auto", width: "100%", bgcolor: "#0D0D0E", minHeight: "100vh", color: "#FFFFFF" }}>
+        <Box sx={{ flexGrow: 1, overflowY: "auto", px: { xs: 3.5, sm: 4, md: 6 }, pt: { xs: "calc(28px + env(safe-area-inset-top, 0px))", sm: 4 }, pb: 6, maxWidth: 840, mx: "auto", width: "100%", bgcolor: "#0D0D0E", minHeight: "100vh", color: "#FFFFFF" }}>
+            <PageLogo mb={2} />
             {/* Панель действий вверху */}
             <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Link href={`/playlist/${params.id}`} style={{ textDecoration: "none" }}>

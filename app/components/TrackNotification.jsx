@@ -7,7 +7,8 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import { CloseRoundedIcon, GraphicEqRoundedIcon } from './icons';
+import { CloseRoundedIcon, GraphicEqRoundedIcon, QuestionRoundedIcon } from './icons';
+import { DEFAULT_COVER } from '../lib/trackFormat';
 import { useMusic } from '../context/MusicContext';
 import { useSettings } from '../context/SettingsContext';
 
@@ -20,6 +21,7 @@ export default function TrackNotification() {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [seenKey, setSeenKey] = useState(null);
     const [openKey, setOpenKey] = useState(null);
+    const [brokenUrl, setBrokenUrl] = useState(null);
 
     const enabled = settings.trackToast !== false && !isMobile;
 
@@ -30,6 +32,7 @@ export default function TrackNotification() {
 
     const open = Boolean(trackToast) && openKey === trackToast.key && enabled;
     const shown = trackToast?.track;
+    const hasValidCover = Boolean(shown?.cover) && shown.cover !== DEFAULT_COVER && brokenUrl !== shown.cover;
 
     return (
         <Snackbar
@@ -65,18 +68,38 @@ export default function TrackNotification() {
                     cursor: 'pointer',
                 }}
             >
-                <Box
-                    component="img"
-                    src={shown?.cover}
-                    alt={shown?.title || ''}
-                    sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: '10px',
-                        objectFit: 'cover',
-                        flexShrink: 0,
-                    }}
-                />
+                {hasValidCover ? (
+                    <Box
+                        component="img"
+                        src={shown.cover}
+                        alt={shown?.title || ''}
+                        onError={() => setBrokenUrl(shown.cover)}
+                        sx={{
+                            width: 48,
+                            height: 48,
+                            borderRadius: '10px',
+                            objectFit: 'cover',
+                            flexShrink: 0,
+                        }}
+                    />
+                ) : (
+                    <Box
+                        sx={{
+                            width: 48,
+                            height: 48,
+                            borderRadius: '10px',
+                            bgcolor: '#25252b',
+                            border: '1px solid rgba(255,255,255,0.1)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'rgba(255,255,255,0.85)',
+                            flexShrink: 0,
+                        }}
+                    >
+                        <QuestionRoundedIcon sx={{ fontSize: 24 }} />
+                    </Box>
+                )}
 
                 <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>

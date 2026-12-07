@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { api } from "../../lib/axios";
 import { useAuth } from "../../context/AuthContext";
 import { PlaylistPlayRoundedIcon, AddRoundedIcon, SearchRoundedIcon, ArrowBackRoundedIcon } from "../../components/icons";
+import PageLogo from "../../components/PageLogo";
 
 const BENZIN_FONT = "var(--font-benzin), Benzin, sans-serif";
 const SF_PRO_FONT = "var(--font-sf-rounded), 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif";
@@ -320,29 +321,13 @@ export default function CreatePlaylistPage() {
                     maxWidth: 840,
                     mx: "auto",
                     width: "100%",
-                    px: { xs: 2, sm: 4, md: 6 },
-                    pt: { xs: 2.5, sm: 4 },
+                    px: { xs: 3.5, sm: 4, md: 6 },
+                    pt: { xs: "calc(28px + env(safe-area-inset-top, 0px))", sm: 4 },
                     pb: { xs: "96px", sm: 5 },
                 }}
             >
                 <Box sx={{ mb: { xs: 2.5, sm: 4 } }}>
-                    <Button
-                        type="button"
-                        onClick={() => router.push("/")}
-                        startIcon={<ArrowBackRoundedIcon />}
-                        sx={{
-                            color: "rgba(255,255,255,0.65)",
-                            textTransform: "none",
-                            fontSize: "13px",
-                            fontWeight: 500,
-                            fontFamily: SF_PRO_FONT,
-                            px: 0,
-                            mb: 1.5,
-                            "&:hover": { color: "#FFFFFF", bgcolor: "transparent" },
-                        }}
-                    >
-                        На главную
-                    </Button>
+                    <PageLogo mb={2.5} />
                     <Typography
                         variant="h4"
                         sx={{
@@ -369,7 +354,7 @@ export default function CreatePlaylistPage() {
                 <Box
                     sx={{
                         mb: 3,
-                        p: { xs: 2, sm: 3 },
+                        p: { xs: 2.5, sm: 3 },
                         borderRadius: { xs: "16px", sm: "20px" },
                         border: "1px solid rgba(255,255,255,0.12)",
                         bgcolor: "rgba(255,255,255,0.02)",

@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import { keyframes } from '@mui/system';
 import { PlayArrowRoundedIcon, PauseRoundedIcon, SkipPreviousRoundedIcon, SkipNextRoundedIcon, CloseRoundedIcon, SettingsRoundedIcon, QueueMusicRoundedIcon, DragHandleIcon } from './icons';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
@@ -23,8 +22,6 @@ const OVERLAY_MODE = true;
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const SPRING_WIDTH = { type: 'spring', stiffness: 320, damping: 38, mass: 1 };
 const SPRING_PLAY = { type: 'spring', stiffness: 420, damping: 32, mass: 0.9 };
-
-const spin = keyframes`from { transform: rotate(0deg); } to { transform: rotate(360deg); }`;
 
 const formatTime = (sec) => {
     if (!sec || !Number.isFinite(sec) || sec < 0) return "0:00";
@@ -556,9 +553,10 @@ export default function Sidebar() {
         return (
             <>
                 <motion.div
-                    initial={{ y: 90, opacity: 0 }}
+                    initial={{ y: 32, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.45, ease: EASE_OUT }}
+                    transition={{ duration: 0.16, ease: EASE_OUT }}
+                    onClick={() => toggleFullPlayer(true)}
                     style={{
                         position: 'fixed', bottom: 0, left: 0, right: 0,
                         height: 'calc(68px + env(safe-area-inset-bottom, 0px))',
@@ -568,22 +566,21 @@ export default function Sidebar() {
                         borderTop: '1px solid rgba(255,255,255,0.06)',
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                         paddingLeft: 16, paddingRight: 16, zIndex: 1300,
+                        cursor: 'pointer',
                     }}
                 >
-                    <motion.div
-                        onClick={() => toggleFullPlayer(true)}
-                        whileTap={{ scale: 0.97 }}
-                        style={{ display: 'flex', alignItems: 'center', gap: 12, overflow: 'hidden', marginRight: 10, cursor: 'pointer', flex: 1, minWidth: 0 }}
+                    <Box
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden', mr: 1.25, flex: 1, minWidth: 0, height: '100%' }}
                     >
                         {currentTrack && (
-                            <Box sx={{ width: 40, height: 40, borderRadius: '4px', overflow: 'hidden', flexShrink: 0 }}>
+                            <Box sx={{ width: 42, height: 42, borderRadius: '6px', overflow: 'hidden', flexShrink: 0 }}>
                                 <CoverImage src={currentTrack.cover} />
                             </Box>
                         )}
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <TrackInfo track={currentTrack} align="left" />
                         </Box>
-                    </motion.div>
+                    </Box>
 
                     <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
                         <CircleButton label="Предыдущий" onClick={(e) => { e.stopPropagation(); prevTrack(); }}>
@@ -693,18 +690,12 @@ export default function Sidebar() {
                         >
                             <Box
                                 component="img"
-                                src="https://music.atomglide.com/7.png"
+                                src="/7.png"
                                 alt="cover"
                                 sx={{
                                     width: 25,
                                     height: 25,
                                     display: 'block',
-                                    animation: 'spin 8s linear infinite',
-                                    animationPlayState: isPlaying ? 'running' : 'paused',
-                                    '@keyframes spin': {
-                                        '0%': { transform: 'rotate(0deg)' },
-                                        '100%': { transform: 'rotate(360deg)' },
-                                    },
                                 }}
                             />
                         </Box>
@@ -886,22 +877,37 @@ export default function Sidebar() {
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', pt: 2, flexShrink: 0 }}>
                     {currentTrack && (
-                        <motion.div
-                            initial={false}
-                            animate={{
-                                width: isExpanded ? 160 : 36,
-                                height: isExpanded ? 160 : 36,
-                                borderRadius: isExpanded ? 10 : 4,
-                                marginBottom: isExpanded ? 12 : 24,
+                        <Box
+                            role="button"
+                            aria-label="Открыть плеер"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFullPlayer(true);
                             }}
-                            transition={tWidth}
-                            whileHover={{ scale: 1.04 }}
-                            whileTap={{ scale: 0.96 }}
-                            onClick={(e) => { e.stopPropagation(); toggleFullPlayer(true); }}
-                            style={{ overflow: 'hidden', cursor: 'pointer', flexShrink: 0, boxShadow: '0 8px 24px rgba(0,0,0,0.45)' }}
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: isExpanded ? 168 : '100%',
+                                py: isExpanded ? 0 : 0.75,
+                                mb: isExpanded ? 1.5 : 2,
+                                cursor: 'pointer',
+                                flexShrink: 0,
+                            }}
                         >
-                            <CoverImage src={currentTrack.cover} />
-                        </motion.div>
+                            <Box
+                                sx={{
+                                    width: isExpanded ? 160 : 38,
+                                    height: isExpanded ? 160 : 38,
+                                    borderRadius: isExpanded ? '10px' : '6px',
+                                    overflow: 'hidden',
+                                    boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+                                    transition: reduceMotion ? 'none' : 'width 0.18s ease, height 0.18s ease, border-radius 0.18s ease',
+                                }}
+                            >
+                                <CoverImage src={currentTrack.cover} />
+                            </Box>
+                        </Box>
                     )}
 
                     <Box

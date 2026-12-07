@@ -1,9 +1,5 @@
-import RegisterPage from '../components/RegisterPage';
+import { redirect } from 'next/navigation';
 
-export const metadata = {
-    title: 'Регистрация · AtomGlide Music',
-};
-
-export default function Regist() {
-    return <RegisterPage />;
+export default function RegistRedirect() {
+    redirect('/register');
 }

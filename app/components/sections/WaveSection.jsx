@@ -12,11 +12,14 @@ import TrackCover from '../TrackCover';
 import { PixelHeartIcon } from '../PixelCover';
 import QueueClearDialog from '../QueueClearDialog';
 import ScrollRow from '../ScrollRow';
+import SectionPagination, { ExpandSectionButton } from '../SectionPagination';
 import { useSettings } from '../../context/SettingsContext';
 import { api } from '../../lib/axios';
 import { useMusic } from '../../context/MusicContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatTrackRow } from '../../lib/trackFormat';
+import { filterVisibleTracks } from '../../lib/hiddenTracks';
+import { getCachedTracks, setCachedTracks, shouldRefreshTracks, isClientHydrated } from '../../lib/homeCache';
 import { useRouter } from 'next/navigation';
 
 function PixelFavoriteButton({ isFavorite, onClick }) {
@@ -85,6 +88,9 @@ export default function SectionGrid({ title }) {
     const [trackForPlaylist, setTrackForPlaylist] = useState(null);
     const [playlists, setPlaylists] = useState([]);
     const [loadingPlaylists, setLoadingPlaylists] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const [page, setPage] = useState(1);
+    const PAGE_SIZE = 12;
 
     const loadPlaylists = async () => {
         if (!isAuthed) return;
@@ -145,114 +151,170 @@ export default function SectionGrid({ title }) {
 
     useEffect(() => {
         if (!isAuthed) return;
+        const cached = getCachedTracks();
+        if (cached.length > 0 && tracks.length === 0) {
+            setTracks(filterVisibleTracks(cached));
+        }
+        if (!shouldRefreshTracks() && cached.length > 0) return;
+
         const fetchMusic = async () => {
             try {
                 const res = await api.get("/music/list");
-                setTracks((res.data.tracks || []).map(formatTrackRow));
+                const formatted = filterVisibleTracks((res.data.tracks || []).map(formatTrackRow));
+                setCachedTracks(formatted);
+                setTracks(formatted);
             } catch (err) {
                 console.error("Ошибка получения музыки:", err?.message || err);
             }
         };
         fetchMusic();
-    }, [isAuthed, setTracks]);
+    }, [isAuthed, setTracks, tracks.length]);
+
+    const visibleTracks = filterVisibleTracks(
+        tracks.length > 0 ? tracks : (isClientHydrated() ? getCachedTracks() : [])
+    );
+    const totalPages = Math.max(1, Math.ceil(visibleTracks.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const renderedTracks = expanded
+        ? visibleTracks.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+        : visibleTracks;
+
+    const renderTrackCard = (track) => (
+        <Box
+            key={track.id}
+            onClick={() => handlePlayNow(track)}
+            sx={{
+                width: expanded ? '100%' : { xs: '34vw', sm: '180px' },
+                maxWidth: expanded ? '100%' : { xs: '150px', sm: '180px' },
+                minWidth: 0,
+                flexShrink: 0,
+                position: 'relative',
+                display: 'flex',
+                flexDirection: 'column',
+                borderRadius: { xs: '8px', sm: '4px' },
+                overflow: 'hidden',
+                cursor: 'pointer',
+                transition: 'transform 0.2s',
+                '&:hover': { transform: 'scale(1.02)' },
+                '&:hover .cover-overlay': { opacity: 1 },
+            }}
+        >
+            <Box
+                sx={{
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: '1 / 1',
+                    bgcolor: '#555555',
+                    overflow: 'hidden',
+                }}
+            >
+                <TrackCover src={track.cover} alt={track.title} sizes="180px" />
+
+                <Box
+                    className="cover-overlay"
+                    sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        bgcolor: 'rgba(0,0,0,0.5)',
+                        opacity: 0,
+                        transition: 'opacity 0.2s',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}
+                >
+                    <IconButton
+                        onClick={(e) => { e.stopPropagation(); handlePlayNow(track); }}
+                        sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.2)', '&:hover': { bgcolor: 'rgba(255,255,255,0.4)' } }}
+                    >
+                        <PlayArrowRoundedIcon sx={{ fontSize: 32 }} />
+                    </IconButton>
+
+                    {settings.queue !== false && (
+                        <IconButton
+                            onClick={(e) => { e.stopPropagation(); addToQueue(track); }}
+                            sx={{ position: 'absolute', top: 4, right: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
+                        >
+                            <AddRoundedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                    )}
+
+                    {isAuthed && (
+                        <IconButton
+                            onClick={(e) => openPlaylistMenu(e, track)}
+                            sx={{ position: 'absolute', top: 4, left: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
+                        >
+                            <PlaylistPlayRoundedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                    )}
+                </Box>
+
+                <PixelFavoriteButton
+                    isFavorite={favoriteIds.has(track.id)}
+                    onClick={(e) => handleHeart(e, track)}
+                />
+            </Box>
+
+            <Box className="sf-pro" sx={{ p: { xs: 1, sm: 1.5 }, width: '100%', boxSizing: 'border-box' }}>
+                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: { xs: '13px', sm: '14.5px' }, textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {track.title}
+                </Typography>
+                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: { xs: '11.5px', sm: '12.5px' }, whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {track.author}
+                </Typography>
+            </Box>
+        </Box>
+    );
 
     return (
-        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
-            <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 }, mb: { xs: 1.25, sm: 2 } }}>{title}</Typography>
-            <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
-                {tracks.length > 0 ? (
-                    tracks.map((track) => (
-                        <Box
-                            key={track.id}
-                            onClick={() => handlePlayNow(track)}
-                            sx={{
-                                width: { xs: '34vw', sm: '180px' },
-                                maxWidth: { xs: '150px', sm: '180px' },
-                                minWidth: 0,
-                                flexShrink: 0,
-                                position: 'relative',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                borderRadius: { xs: '8px', sm: '4px' },
-                                overflow: 'hidden',
-                                cursor: 'pointer',
-                                transition: 'transform 0.2s',
-                                '&:hover': { transform: 'scale(1.02)' },
-                                '&:hover .cover-overlay': { opacity: 1 },
-                            }}
-                        >
-                            <Box
-                                sx={{
-                                    position: 'relative',
-                                    width: '100%',
-                                    aspectRatio: '1 / 1',
-                                    bgcolor: '#555555',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                <TrackCover src={track.cover} alt={track.title} sizes="180px" />
-
-                                <Box
-                                    className="cover-overlay"
-                                    sx={{
-                                        position: 'absolute',
-                                        inset: 0,
-                                        bgcolor: 'rgba(0,0,0,0.5)',
-                                        opacity: 0,
-                                        transition: 'opacity 0.2s',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center'
-                                    }}
-                                >
-                                    <IconButton
-                                        onClick={(e) => { e.stopPropagation(); handlePlayNow(track); }}
-                                        sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.2)', '&:hover': { bgcolor: 'rgba(255,255,255,0.4)' } }}
-                                    >
-                                        <PlayArrowRoundedIcon sx={{ fontSize: 32 }} />
-                                    </IconButton>
-
-                                    {settings.queue !== false && (
-                                        <IconButton
-                                            onClick={(e) => { e.stopPropagation(); addToQueue(track); }}
-                                            sx={{ position: 'absolute', top: 4, right: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
-                                        >
-                                            <AddRoundedIcon sx={{ fontSize: 18 }} />
-                                        </IconButton>
-                                    )}
-
-                                    {isAuthed && (
-                                        <IconButton
-                                            onClick={(e) => openPlaylistMenu(e, track)}
-                                            sx={{ position: 'absolute', top: 4, left: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
-                                        >
-                                            <PlaylistPlayRoundedIcon sx={{ fontSize: 18 }} />
-                                        </IconButton>
-                                    )}
-                                </Box>
-
-                                <PixelFavoriteButton
-                                    isFavorite={favoriteIds.has(track.id)}
-                                    onClick={(e) => handleHeart(e, track)}
-                                />
-                            </Box>
-
-                            <Box className="sf-pro" sx={{ p: { xs: 1, sm: 1.5 }, width: '100%', boxSizing: 'border-box' }}>
-                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: { xs: '13px', sm: '14.5px' }, textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {track.title}
-                                </Typography>
-                                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: { xs: '11.5px', sm: '12.5px' }, whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {track.author}
-                                </Typography>
-                            </Box>
-                        </Box>
-                    ))
-                ) : (
-                    [...Array(8)].map((_, i) => (
-                        <Box key={i} sx={{ width: { xs: '34vw', sm: '180px' }, maxWidth: { xs: '150px', sm: '180px' }, aspectRatio: '1 / 1', bgcolor: '#333333', borderRadius: { xs: '8px', sm: '4px' }, flexShrink: 0 }} />
-                    ))
+        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 3.5, sm: 4 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: { xs: 1.25, sm: 2 }, flexWrap: 'nowrap' }}>
+                <Typography noWrap sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 }, minWidth: 0 }}>{title}</Typography>
+                {visibleTracks.length > 0 && (
+                    <ExpandSectionButton
+                        expanded={expanded}
+                        count={visibleTracks.length}
+                        onToggle={() => {
+                            setExpanded((prev) => !prev);
+                            setPage(1);
+                        }}
+                    />
                 )}
-            </ScrollRow>
+            </Box>
+
+            {expanded ? (
+                <>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: {
+                                xs: 'repeat(3, minmax(0, 1fr))',
+                                sm: 'repeat(auto-fill, minmax(150px, 1fr))',
+                            },
+                            gap: { xs: 1.25, sm: 2 },
+                        }}
+                    >
+                        {renderedTracks.map(renderTrackCard)}
+                    </Box>
+                    <SectionPagination
+                        page={safePage}
+                        totalPages={totalPages}
+                        totalItems={visibleTracks.length}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setPage}
+                    />
+                </>
+            ) : (
+                <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
+                    {visibleTracks.length > 0 ? (
+                        visibleTracks.map(renderTrackCard)
+                    ) : (
+                        [...Array(8)].map((_, i) => (
+                            <Box key={i} sx={{ width: { xs: '34vw', sm: '180px' }, maxWidth: { xs: '150px', sm: '180px' }, aspectRatio: '1 / 1', bgcolor: '#333333', borderRadius: { xs: '8px', sm: '4px' }, flexShrink: 0 }} />
+                        ))
+                    )}
+                </ScrollRow>
+            )}
 
             <QueueClearDialog
                 track={pendingTrack}

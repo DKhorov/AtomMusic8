@@ -1,24 +1,37 @@
 "use client";
 import { useState } from 'react';
-import Image from 'next/image';
 import { DEFAULT_COVER } from '../lib/trackFormat';
+import { isCoverBroken, markCoverBroken } from '../lib/homeCache';
 
-export default function TrackCover({ src, alt = '', sizes = '128px', style = {} }) {
-    const [broken, setBroken] = useState(false);
+export default function TrackCover({ src, alt = '', style = {} }) {
+    const [failedSrc, setFailedSrc] = useState(null);
 
-    const url = broken || !src ? DEFAULT_COVER : src;
+    const broken = !src || failedSrc === src || isCoverBroken(src);
+    const url = broken ? DEFAULT_COVER : src;
 
     return (
-        <Image
-            key={`${src || 'default'}-${broken ? 'fallback' : 'src'}`}
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
             src={url}
             alt={alt}
-            fill
-            unoptimized
-            sizes={sizes}
+            loading="eager"
+            decoding="async"
             draggable={false}
-            onError={() => setBroken(true)}
-            style={{ objectFit: 'cover', width: '100%', height: '100%', ...style }}
+            onError={() => {
+                if (src && src !== DEFAULT_COVER) {
+                    markCoverBroken(src);
+                    setFailedSrc(src);
+                }
+            }}
+            style={{
+                position: 'absolute',
+                inset: 0,
+                objectFit: 'cover',
+                width: '100%',
+                height: '100%',
+                display: 'block',
+                ...style,
+            }}
         />
     );
 }

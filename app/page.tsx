@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Greeting from './components/Greeting';
 import TrackSearchBar from './components/TrackSearchBar';
 import PlaylistsSection from './components/sections/PlaylistsSection';
+import RecentTracksSection from './components/sections/RecentTracksSection';
 import MyUploadsSection from './components/sections/MyUploadsSection';
 import UserPlaylistsSection from './components/sections/UserPlaylistsSection';
 import WaveSection from './components/sections/WaveSection';
@@ -17,7 +18,7 @@ export default function Page() {
               overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column',
-              pt: { xs: 'calc(14px + env(safe-area-inset-top, 0px))', sm: 6 },
+              pt: { xs: 'calc(44px + env(safe-area-inset-top, 0px))', sm: 6 },
               pb: 0,
               WebkitOverflowScrolling: 'touch',
               '&::-webkit-scrollbar': { display: 'none' }
@@ -27,6 +28,7 @@ export default function Page() {
           <TrackSearchBar />
 
           <PlaylistsSection title="Главная" />
+          <RecentTracksSection title="Недавно слушали" />
           <MyUploadsSection title="Мои загрузки" />
           <UserPlaylistsSection title="Мои плейлисты" />
           <WaveSection title="Треки которые слушают сейчас" />

@@ -13,7 +13,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "../lib/axios";
 import { useAuth } from "../context/AuthContext";
+import PageLogo from "../components/PageLogo";
 import {
+    ArrowBackRoundedIcon,
     PlaylistPlayRoundedIcon,
     AddRoundedIcon,
     DeleteRoundedIcon,
@@ -162,7 +164,9 @@ export default function PlaylistsPage() {
     }
 
     return (
-        <Box sx={{ flexGrow: 1, overflowY: "auto", px: { xs: 2, sm: 4, md: 6 }, py: 4, maxWidth: 900, mx: "auto", width: "100%" }}>
+        <Box sx={{ flexGrow: 1, overflowY: "auto", px: { xs: 3.5, sm: 4, md: 6 }, pt: { xs: 'calc(28px + env(safe-area-inset-top, 0px))', sm: 4 }, pb: 6, maxWidth: 900, mx: "auto", width: "100%", '&::-webkit-scrollbar': { display: 'none' }, scrollbarWidth: 'none' }}>
+            <PageLogo />
+
             {/* ШАПКА СТРАНИЦЫ */}
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
                 <Box>

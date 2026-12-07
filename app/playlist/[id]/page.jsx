@@ -7,8 +7,10 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
+import Snackbar from "@mui/material/Snackbar";
 import { useRouter, useParams } from "next/navigation";
 import { api } from "../../lib/axios";
+import { shareContent, buildPlaylistShareUrl } from "../../lib/share";
 import { useAuth } from "../../context/AuthContext";
 import { useMusic } from "../../context/MusicContext";
 import {
@@ -18,8 +20,10 @@ import {
     AddRoundedIcon,
     FavoriteRoundedIcon,
     FavoriteBorderRoundedIcon,
-    ArrowBackRoundedIcon
+    ArrowBackRoundedIcon,
+    ShareRoundedIcon
 } from "../../components/icons";
+import PageLogo from "../../components/PageLogo";
 
 // Встроенные SVG-иконки
 const LockSvg = () => (
@@ -104,6 +108,20 @@ export default function PlaylistDetailPage() {
 
     // Режим отображения: 'grid' (плитки/колонки) или 'list' (список)
     const [viewMode, setViewMode] = useState("grid");
+    const [shareSnack, setShareSnack] = useState("");
+
+    const handleSharePlaylist = async () => {
+        if (!playlist) return;
+        const url = buildPlaylistShareUrl(playlist.id);
+        const res = await shareContent({
+            title: playlist.title,
+            text: `Плейлист «${playlist.title}» в AtomGlide Music`,
+            url,
+        });
+        if (res.ok && res.method === "clipboard") {
+            setShareSnack("Ссылка на плейлист скопирована");
+        }
+    };
 
     useEffect(() => {
         const fetchPlaylist = async () => {
@@ -225,23 +243,10 @@ export default function PlaylistDetailPage() {
                     }}
                 />
             )}
-            <Box sx={{ position: "relative", zIndex: 1, px: { xs: 2.5, sm: 4, md: 6 }, py: { xs: 3, md: 5 }, maxWidth: 1080, mx: "auto", width: "100%" }}>
+            <Box sx={{ position: "relative", zIndex: 1, px: { xs: 3.5, sm: 4, md: 6 }, pt: { xs: "calc(28px + env(safe-area-inset-top, 0px))", md: 5 }, pb: { xs: 4, md: 5 }, maxWidth: 1080, mx: "auto", width: "100%" }}>
+                <PageLogo mb={3} />
 
                 <Box sx={{ mb: { xs: 4, md: 6 }, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 3, flexDirection: { xs: "column-reverse", sm: "row" } }}>
-                    
-                    <Box sx={{ mb: { xs: 2, md: 0 }, flexShrink: 0 }}>
-                        <Button
-                            onClick={() => router.push('/')}
-                            startIcon={<ArrowBackRoundedIcon />}
-                            sx={{
-                                color: '#a0a0a0', textTransform: 'none',
-                                fontSize: '13px', fontWeight: 500,
-                                '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.04)' },
-                            }}
-                        >
-                            На главную
-                        </Button>
-                    </Box>
 
                     {/* Левая часть: Описание -> Заголовок -> Метаинформация & Кнопки */}
                     <Box sx={{ flex: 1, minWidth: 0, pt: { xs: 0, sm: 1 } }}>
@@ -332,12 +337,38 @@ export default function PlaylistDetailPage() {
                                 </Button>
                             )}
 
+                            <Button
+                                variant="outlined"
+                                size="medium"
+                                onClick={handleSharePlaylist}
+                                startIcon={<ShareRoundedIcon sx={{ fontSize: 18 }} />}
+                                sx={{
+                                    borderColor: "rgba(255,255,255,0.3)",
+                                    color: "#fff",
+                                    borderRadius: "24px",
+                                    px: 2.25,
+                                    py: 1,
+                                    textTransform: "none",
+                                    "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.08)" }
+                                }}
+                            >
+                                Поделиться
+                            </Button>
+
                             <Chip
                                 label={playlist.isPrivate ? "Приватный" : "Публичный"}
                                 size="small"
                                 sx={{ bgcolor: "rgba(255,255,255,0.1)", color: "#fff", fontSize: 11, height: 26, px: 0.5 }}
                             />
                         </Box>
+                        <Snackbar
+                            open={Boolean(shareSnack)}
+                            autoHideDuration={2200}
+                            onClose={() => setShareSnack("")}
+                            message={shareSnack}
+                            anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+                            sx={{ "& .MuiSnackbarContent-root": { bgcolor: "#1c1c20", color: "#fff", borderRadius: "12px", fontSize: "13.5px" } }}
+                        />
                     </Box>
 
                     {/* Правая часть: Квадратная обложка как на макете */}

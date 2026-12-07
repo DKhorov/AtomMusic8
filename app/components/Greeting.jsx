@@ -23,22 +23,38 @@ const PHRASES = [
     'Пусть играют сердце',
 ];
 
-export default function Greeting() {
+let cachedGreeting = null;
+let cachedPhrase = null;
 
-    const [greeting, setGreeting] = useState('Добрый вечер');
-    const [phrase, setPhrase] = useState('Какие планы на вечер?');
+export default function Greeting() {
+    const [greeting, setGreeting] = useState(() => cachedGreeting || 'Добрый вечер');
+    const [phrase, setPhrase] = useState(() => cachedPhrase || 'Какие планы на вечер?');
 
     useEffect(() => {
-        const now = new Date();
-        setGreeting(timeGreeting(now.getHours()));
-        setPhrase(PHRASES[Math.floor(Math.random() * PHRASES.length)]);
+        if (!cachedGreeting) {
+            cachedGreeting = timeGreeting(new Date().getHours());
+        }
+        if (!cachedPhrase) {
+            cachedPhrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+        }
+        setGreeting(cachedGreeting);
+        setPhrase(cachedPhrase);
     }, []);
 
     return (
-        <Box sx={{ px: { xs: 2, sm: 4 }, mb: { xs: 2, sm: 4 } }}>
-            <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '11px', sm: '12px' }, letterSpacing: '1px', mb: { xs: 0.5, sm: 1 } }}>
-                ATOMGLIDE MUSIC
-            </Typography>
+        <Box sx={{ px: { xs: 3.5, sm: 4 }, mt: { xs: 1, sm: 0 }, mb: { xs: 2.5, sm: 4 } }}>
+            <Box
+                component="img"
+                src="/7.png"
+                alt=""
+                sx={{
+                    display: 'block',
+                    width: 30,
+                    height: 30,
+                    objectFit: 'contain',
+                    mb: 1.5,
+                }}
+            />
             <Typography sx={{ color: 'white', fontSize: { xs: '22px', sm: '32px' }, fontWeight: 600, lineHeight: 1.2 }}>
                 {greeting}! {phrase}
             </Typography>

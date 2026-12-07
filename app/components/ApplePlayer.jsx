@@ -6,9 +6,14 @@ import Typography from "@mui/material/Typography";
 import Slider from "@mui/material/Slider";
 import IconButton from "@mui/material/IconButton";
 import Slide from "@mui/material/Slide";
-import { PlayArrowIcon, PauseIcon, SkipPreviousIcon, SkipNextIcon, SubtitlesIcon, SubtitlesOutlinedIcon, KeyboardArrowDownIcon, FavoriteIcon, FavoriteBorderIcon, Replay10Icon, Forward10Icon } from './icons';
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Snackbar from "@mui/material/Snackbar";
+import { PlayArrowIcon, PauseIcon, SkipPreviousIcon, SkipNextIcon, SubtitlesIcon, SubtitlesOutlinedIcon, KeyboardArrowDownIcon, FavoriteIcon, FavoriteBorderIcon, Replay10Icon, Forward10Icon, ShuffleRoundedIcon, RepeatRoundedIcon, RepeatOneRoundedIcon, TimerRoundedIcon, EqSlidersRoundedIcon, ShareRoundedIcon, QuestionRoundedIcon } from './icons';
 import { useMusic } from "../context/MusicContext";
 import { useSettings } from "../context/SettingsContext";
+import { EQ_PRESETS } from "../lib/equalizer";
+import { shareContent, buildTrackShareUrl } from "../lib/share";
 
 import { loadLyrics } from "../lib/lyricsLoader";
 import { getLyricsForTitle } from "../lib/lyricsRegistry";
@@ -379,6 +384,14 @@ export default function ApplePlayer() {
         toggleFullPlayer,
         favoriteIds,
         toggleFavorite,
+        shuffle,
+        toggleShuffle,
+        repeatMode,
+        cycleRepeatMode,
+        eqPreset,
+        setEqPreset,
+        sleepTimerRemaining,
+        setSleepTimer,
     } = useMusic();
     const settings = useSettings();
 
@@ -387,6 +400,29 @@ export default function ApplePlayer() {
     const [dragValue, setDragValue] = useState(null);
     const [lyricsOverride, setLyricsOverride] = useState(null);
     const [isMobile, setIsMobile] = useState(false);
+    const [sleepMenuAnchor, setSleepMenuAnchor] = useState(null);
+    const [eqMenuAnchor, setEqMenuAnchor] = useState(null);
+    const [shareSnack, setShareSnack] = useState("");
+    const [brokenCoverUrl, setBrokenCoverUrl] = useState(null);
+
+    const handleShareTrack = useCallback(async () => {
+        if (!track) return;
+        const url = buildTrackShareUrl(track);
+        const res = await shareContent({
+            title: `${track.title} — ${track.author}`,
+            text: `Послушай «${track.title}» (${track.author}) в AtomGlide Music`,
+            url,
+        });
+        if (res.ok && res.method === "clipboard") {
+            setShareSnack("Ссылка на трек скопирована");
+        }
+    }, [track]);
+
+    const formatTimerShort = (sec) => {
+        if (!sec || sec <= 0) return "";
+        const m = Math.ceil(sec / 60);
+        return `${m}м`;
+    };
 
     useEffect(() => {
         if (!isOpen) return;
@@ -492,12 +528,14 @@ export default function ApplePlayer() {
 
     const showLyricsCol = showLyrics && hasLyrics;
     const lyricsOnly = isMobile && showLyricsCol;
+    const hasValidCover = Boolean(track.cover) && track.cover !== DEFAULT_COVER && brokenCoverUrl !== track.cover;
 
-    const coverBlock = (
+    const coverBlock = hasValidCover ? (
         <Box
             component="img"
-            src={track.cover || DEFAULT_COVER}
+            src={track.cover}
             alt={track.title}
+            onError={() => setBrokenCoverUrl(track.cover)}
             sx={{
                 width: "min(100%, 46vh)",
                 aspectRatio: "1 / 1",
@@ -507,17 +545,68 @@ export default function ApplePlayer() {
                 alignSelf: "center",
             }}
         />
+    ) : (
+        <Box
+            sx={{
+                width: "min(100%, 46vh)",
+                aspectRatio: "1 / 1",
+                borderRadius: "14px",
+                boxShadow: "0 30px 70px rgba(0,0,0,0.55)",
+                alignSelf: "center",
+                background: "linear-gradient(145deg, #24242b 0%, #141418 100%)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+            }}
+        >
+            <Box
+                sx={{
+                    width: 112,
+                    height: 112,
+                    borderRadius: "50%",
+                    bgcolor: "rgba(255,255,255,0.06)",
+                    border: "1px solid rgba(255,255,255,0.12)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "rgba(255,255,255,0.88)",
+                }}
+            >
+                <QuestionRoundedIcon sx={{ fontSize: 56 }} />
+            </Box>
+        </Box>
     );
 
     const titleBlock = (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
             {lyricsOnly && (
-                <Box
-                    component="img"
-                    src={track.cover || DEFAULT_COVER}
-                    alt=""
-                    sx={{ width: 52, height: 52, borderRadius: "8px", objectFit: "cover", flexShrink: 0 }}
-                />
+                hasValidCover ? (
+                    <Box
+                        component="img"
+                        src={track.cover}
+                        alt=""
+                        onError={() => setBrokenCoverUrl(track.cover)}
+                        sx={{ width: 52, height: 52, borderRadius: "8px", objectFit: "cover", flexShrink: 0 }}
+                    />
+                ) : (
+                    <Box
+                        sx={{
+                            width: 52,
+                            height: 52,
+                            borderRadius: "8px",
+                            bgcolor: "#23232a",
+                            border: "1px solid rgba(255,255,255,0.1)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "rgba(255,255,255,0.85)",
+                            flexShrink: 0,
+                        }}
+                    >
+                        <QuestionRoundedIcon sx={{ fontSize: 26 }} />
+                    </Box>
+                )
             )}
             <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography noWrap sx={{ fontSize: lyricsOnly ? "16px" : "20px", fontWeight: 700, lineHeight: 1.2, fontFamily: FONT }}>
@@ -527,25 +616,18 @@ export default function ApplePlayer() {
                     {track.author}
                 </Typography>
             </Box>
-            {track.album && track.album.toLowerCase() !== "single" && (
-                <Typography
-                    noWrap
-                    title={track.album}
-                    sx={{
-                        flexShrink: 0,
-                        maxWidth: lyricsOnly ? "28%" : "38%",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                        fontSize: lyricsOnly ? "12px" : "14px",
-                        color: "rgba(255,255,255,0.6)",
-                        textAlign: "right",
-                        fontFamily: FONT,
-                    }}
-                >
-                    {track.album}
-                </Typography>
-            )}
+            <Box
+                component="img"
+                src="/7.png"
+                alt="AtomGlide Music"
+                sx={{
+                    width: lyricsOnly ? 24 : 28,
+                    height: lyricsOnly ? 24 : 28,
+                    objectFit: "contain",
+                    flexShrink: 0,
+                    opacity: 0.85,
+                }}
+            />
         </Box>
     );
 
@@ -582,16 +664,80 @@ export default function ApplePlayer() {
     );
 
     const controlsBlock = (
-        <Box sx={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
-            <IconButton onClick={onPrev} sx={{ color: "#fff" }}>
-                <SkipPreviousIcon sx={{ fontSize: 38 }} />
-            </IconButton>
-            <IconButton onClick={onTogglePlay} sx={{ color: "#fff" }}>
-                {isPlaying ? <PauseIcon sx={{ fontSize: 56 }} /> : <PlayArrowIcon sx={{ fontSize: 56 }} />}
-            </IconButton>
-            <IconButton onClick={onNext} sx={{ color: "#fff" }}>
-                <SkipNextIcon sx={{ fontSize: 38 }} />
-            </IconButton>
+        <Box sx={{ width: "100%", display: "flex", flexDirection: "column", gap: 1.5 }}>
+            <Box sx={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <IconButton
+                    onClick={toggleShuffle}
+                    title={shuffle ? "Перемешивание включено" : "Перемешивание выключено"}
+                    sx={{ color: shuffle ? "#fff" : "rgba(255,255,255,0.45)", bgcolor: shuffle ? "rgba(255,255,255,0.14)" : "transparent" }}
+                >
+                    <ShuffleRoundedIcon sx={{ fontSize: 22 }} />
+                </IconButton>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
+                    <IconButton onClick={onPrev} sx={{ color: "#fff" }}>
+                        <SkipPreviousIcon sx={{ fontSize: 38 }} />
+                    </IconButton>
+                    <IconButton onClick={onTogglePlay} sx={{ color: "#fff" }}>
+                        {isPlaying ? <PauseIcon sx={{ fontSize: 56 }} /> : <PlayArrowIcon sx={{ fontSize: 56 }} />}
+                    </IconButton>
+                    <IconButton onClick={onNext} sx={{ color: "#fff" }}>
+                        <SkipNextIcon sx={{ fontSize: 38 }} />
+                    </IconButton>
+                </Box>
+                <IconButton
+                    onClick={cycleRepeatMode}
+                    title={repeatMode === "one" ? "Повтор трека" : repeatMode === "all" ? "Повтор очереди" : "Без повтора"}
+                    sx={{ color: repeatMode !== "off" ? "#fff" : "rgba(255,255,255,0.45)", bgcolor: repeatMode !== "off" ? "rgba(255,255,255,0.14)" : "transparent" }}
+                >
+                    {repeatMode === "one" ? <RepeatOneRoundedIcon sx={{ fontSize: 22 }} /> : <RepeatRoundedIcon sx={{ fontSize: 22 }} />}
+                </IconButton>
+            </Box>
+
+            <Box sx={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5 }}>
+                <IconButton
+                    onClick={(e) => setSleepMenuAnchor(e.currentTarget)}
+                    title="Таймер сна"
+                    sx={{
+                        color: sleepTimerRemaining > 0 ? "#fff" : "rgba(255,255,255,0.6)",
+                        bgcolor: sleepTimerRemaining > 0 ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)",
+                        borderRadius: "999px",
+                        px: sleepTimerRemaining > 0 ? 1.5 : 1,
+                        gap: 0.5,
+                    }}
+                >
+                    <TimerRoundedIcon sx={{ fontSize: 19 }} />
+                    {sleepTimerRemaining > 0 && (
+                        <Typography sx={{ fontSize: "12px", fontWeight: 600 }}>{formatTimerShort(sleepTimerRemaining)}</Typography>
+                    )}
+                </IconButton>
+
+                <IconButton
+                    onClick={(e) => setEqMenuAnchor(e.currentTarget)}
+                    title="Эквалайзер"
+                    sx={{
+                        color: eqPreset !== "flat" ? "#fff" : "rgba(255,255,255,0.6)",
+                        bgcolor: eqPreset !== "flat" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)",
+                    }}
+                >
+                    <EqSlidersRoundedIcon sx={{ fontSize: 19 }} />
+                </IconButton>
+
+                <IconButton
+                    onClick={handleShareTrack}
+                    title="Поделиться треком"
+                    sx={{ color: "rgba(255,255,255,0.75)", bgcolor: "rgba(255,255,255,0.08)" }}
+                >
+                    <ShareRoundedIcon sx={{ fontSize: 19 }} />
+                </IconButton>
+
+                <IconButton
+                    onClick={handleLike}
+                    title={isFav ? "Убрать из избранного" : "В избранное"}
+                    sx={{ color: isFav ? "#ff2d55" : "rgba(255,255,255,0.75)", bgcolor: "rgba(255,255,255,0.08)" }}
+                >
+                    {isFav ? <FavoriteIcon sx={{ fontSize: 19, color: "#ff2d55" }} /> : <FavoriteBorderIcon sx={{ fontSize: 19 }} />}
+                </IconButton>
+            </Box>
         </Box>
     );
 
@@ -608,7 +754,7 @@ export default function ApplePlayer() {
     );
 
     return (
-        <Slide direction="up" in={isOpen} timeout={isMobile ? 400 : 300}>
+        <Slide direction="up" in={isOpen} timeout={180}>
             <Box
                 className="sf-pro"
                 sx={{
@@ -617,7 +763,7 @@ export default function ApplePlayer() {
                     zIndex: 9999,
                     width: "100%",
                     height: isMobile ? "100dvh" : "auto",
-                    bgcolor: isMobile ? "#000" : "transparent",
+                    bgcolor: isMobile ? "#000" : "#0b0b0d",
                     color: "#ffffff",
                     overflow: "hidden",
                     userSelect: isMobile ? "none" : "auto",
@@ -676,12 +822,42 @@ export default function ApplePlayer() {
                                 </IconButton>
                             )}
 
-                            <Box
-                                component="img"
-                                src={track.cover || DEFAULT_COVER}
-                                alt=""
-                                sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }}
-                            />
+                            {hasValidCover ? (
+                                <Box
+                                    component="img"
+                                    src={track.cover}
+                                    alt=""
+                                    onError={() => setBrokenCoverUrl(track.cover)}
+                                    sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }}
+                                />
+                            ) : (
+                                <Box
+                                    sx={{
+                                        width: "100%",
+                                        height: "100%",
+                                        background: "linear-gradient(160deg, #23232a 0%, #111114 100%)",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                    }}
+                                >
+                                    <Box
+                                        sx={{
+                                            width: 112,
+                                            height: 112,
+                                            borderRadius: "50%",
+                                            bgcolor: "rgba(255,255,255,0.06)",
+                                            border: "1px solid rgba(255,255,255,0.12)",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            color: "rgba(255,255,255,0.88)",
+                                        }}
+                                    >
+                                        <QuestionRoundedIcon sx={{ fontSize: 56 }} />
+                                    </Box>
+                                </Box>
+                            )}
 
                             {hasLyrics && showLyrics && (
                                 <Box
@@ -731,27 +907,97 @@ export default function ApplePlayer() {
                                     </Typography>
                                 </Box>
 
-                                <IconButton
-                                    onClick={handleLike}
-                                    sx={{
-                                        bgcolor: "rgba(255,255,255,0.12)",
-                                        color: isFav ? "#ff2d55" : "#fff",
-                                        width: 46,
-                                        height: 46,
-                                        transition: "transform 0.2s",
-                                        "&:active": { transform: "scale(0.9)" },
-                                    }}
-                                >
-                                    {isFav ? <FavoriteIcon sx={{ color: "#ff2d55" }} /> : <FavoriteBorderIcon sx={{ color: "#fff" }} />}
-                                </IconButton>
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                                    <IconButton
+                                        onClick={toggleShuffle}
+                                        sx={{
+                                            bgcolor: shuffle ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)",
+                                            color: shuffle ? "#fff" : "rgba(255,255,255,0.55)",
+                                            width: 38,
+                                            height: 38,
+                                        }}
+                                    >
+                                        <ShuffleRoundedIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
+
+                                    <IconButton
+                                        onClick={cycleRepeatMode}
+                                        sx={{
+                                            bgcolor: repeatMode !== "off" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)",
+                                            color: repeatMode !== "off" ? "#fff" : "rgba(255,255,255,0.55)",
+                                            width: 38,
+                                            height: 38,
+                                        }}
+                                    >
+                                        {repeatMode === "one" ? <RepeatOneRoundedIcon sx={{ fontSize: 18 }} /> : <RepeatRoundedIcon sx={{ fontSize: 18 }} />}
+                                    </IconButton>
+
+                                    <IconButton
+                                        onClick={(e) => setSleepMenuAnchor(e.currentTarget)}
+                                        sx={{
+                                            bgcolor: sleepTimerRemaining > 0 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)",
+                                            color: sleepTimerRemaining > 0 ? "#fff" : "rgba(255,255,255,0.65)",
+                                            width: 38,
+                                            height: 38,
+                                        }}
+                                    >
+                                        <TimerRoundedIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
+
+                                    <IconButton
+                                        onClick={(e) => setEqMenuAnchor(e.currentTarget)}
+                                        sx={{
+                                            bgcolor: eqPreset !== "flat" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)",
+                                            color: eqPreset !== "flat" ? "#fff" : "rgba(255,255,255,0.65)",
+                                            width: 38,
+                                            height: 38,
+                                        }}
+                                    >
+                                        <EqSlidersRoundedIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
+
+                                    <IconButton
+                                        onClick={handleShareTrack}
+                                        sx={{
+                                            bgcolor: "rgba(255,255,255,0.08)",
+                                            color: "#fff",
+                                            width: 38,
+                                            height: 38,
+                                        }}
+                                    >
+                                        <ShareRoundedIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
+
+                                    <IconButton
+                                        onClick={handleLike}
+                                        sx={{
+                                            bgcolor: "rgba(255,255,255,0.12)",
+                                            color: isFav ? "#ff2d55" : "#fff",
+                                            width: 42,
+                                            height: 42,
+                                            transition: "transform 0.2s",
+                                            "&:active": { transform: "scale(0.9)" },
+                                        }}
+                                    >
+                                        {isFav ? <FavoriteIcon sx={{ color: "#ff2d55" }} /> : <FavoriteBorderIcon sx={{ color: "#fff" }} />}
+                                    </IconButton>
+                                </Box>
                             </Box>
 
                             <Box sx={{ mt: "auto" }}>
-                                {track.album && track.album.toLowerCase() !== "single" && (
-                                    <Typography noWrap sx={{ color: "rgba(255,255,255,0.6)", fontSize: "13px", fontWeight: 400, mb: 0.5 }}>
-                                        {track.album}
-                                    </Typography>
-                                )}
+                                <Box
+                                    component="img"
+                                    src="/7.png"
+                                    alt="AtomGlide Music"
+                                    sx={{
+                                        width: 24,
+                                        height: 24,
+                                        objectFit: "contain",
+                                        display: "block",
+                                        mb: 0.75,
+                                        opacity: 0.85,
+                                    }}
+                                />
                                 <Typography noWrap sx={{ fontWeight: 800, color: "#fff", fontSize: "28px", lineHeight: 1.1, letterSpacing: "-0.5px", mb: 2 }}>
                                     {track.title}
                                 </Typography>
@@ -829,26 +1075,30 @@ export default function ApplePlayer() {
                     </Box>
                 ) : (
                     <>
-                <Box
-                    className="perf-blur-player"
-                    sx={{
-                        position: "absolute",
-                        inset: -60,
-                        zIndex: -2,
-                        backgroundImage: `url(${track?.cover || DEFAULT_COVER})`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                        filter: "blur(60px) brightness(0.5) saturate(1.7)",
-                        transform: "scale(1.15)",
-                        transition: "background-image 0.6s ease",
-                    }}
-                />
+                {hasValidCover && (
+                    <Box
+                        className="perf-blur-player"
+                        sx={{
+                            position: "absolute",
+                            inset: -60,
+                            zIndex: -2,
+                            backgroundImage: `url(${track.cover})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                            filter: "blur(60px) brightness(0.5) saturate(1.7)",
+                            transform: "scale(1.15)",
+                            transition: "background-image 0.6s ease",
+                        }}
+                    />
+                )}
                 <Box
                     sx={{
                         position: "absolute",
                         inset: 0,
                         zIndex: -1,
-                        background: "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 100%)",
+                        background: hasValidCover
+                            ? "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 100%)"
+                            : "linear-gradient(180deg, #16161b 0%, #0b0b0d 100%)",
                     }}
                 />
 
@@ -911,6 +1161,67 @@ export default function ApplePlayer() {
                 </IconButton>
                     </>
                 )}
+                <Menu
+                    anchorEl={sleepMenuAnchor}
+                    open={Boolean(sleepMenuAnchor)}
+                    onClose={() => setSleepMenuAnchor(null)}
+                    sx={{ zIndex: 10050, "& .MuiPaper-root": { bgcolor: "#1c1c20", color: "#fff", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.12)" } }}
+                >
+                    {[
+                        { label: "Выключить таймер", min: 0 },
+                        { label: "15 минут", min: 15 },
+                        { label: "30 минут", min: 30 },
+                        { label: "45 минут", min: 45 },
+                        { label: "60 минут", min: 60 },
+                    ].map((opt) => (
+                        <MenuItem
+                            key={opt.min}
+                            onClick={() => {
+                                setSleepTimer(opt.min);
+                                setSleepMenuAnchor(null);
+                                setShareSnack(opt.min ? `Таймер сна: ${opt.min} мин` : "Таймер сна выключен");
+                            }}
+                            sx={{ fontSize: "14px", "&:hover": { bgcolor: "rgba(255,255,255,0.08)" } }}
+                        >
+                            {opt.label}
+                        </MenuItem>
+                    ))}
+                </Menu>
+
+                <Menu
+                    anchorEl={eqMenuAnchor}
+                    open={Boolean(eqMenuAnchor)}
+                    onClose={() => setEqMenuAnchor(null)}
+                    sx={{ zIndex: 10050, "& .MuiPaper-root": { bgcolor: "#1c1c20", color: "#fff", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.12)" } }}
+                >
+                    {EQ_PRESETS.map((preset) => (
+                        <MenuItem
+                            key={preset.id}
+                            selected={eqPreset === preset.id}
+                            onClick={() => {
+                                setEqPreset(preset.id);
+                                setEqMenuAnchor(null);
+                                setShareSnack(`Эквалайзер: ${preset.label}`);
+                            }}
+                            sx={{
+                                fontSize: "14px",
+                                "&.Mui-selected": { bgcolor: "rgba(255,255,255,0.14)", fontWeight: 700 },
+                                "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+                            }}
+                        >
+                            {preset.label}
+                        </MenuItem>
+                    ))}
+                </Menu>
+
+                <Snackbar
+                    open={Boolean(shareSnack)}
+                    autoHideDuration={2200}
+                    onClose={() => setShareSnack("")}
+                    message={shareSnack}
+                    anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                    sx={{ zIndex: 10060, "& .MuiSnackbarContent-root": { bgcolor: "#1c1c20", color: "#fff", borderRadius: "12px", fontSize: "13.5px" } }}
+                />
             </Box>
         </Slide>
     );

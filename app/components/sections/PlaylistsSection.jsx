@@ -6,13 +6,21 @@ import { useRouter } from 'next/navigation';
 import TrackCover from '../TrackCover';
 import PixelCover from '../PixelCover';
 import ScrollRow from '../ScrollRow';
+import { ExpandSectionButton } from '../SectionPagination';
 import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
 import { getMyUploads, MY_UPLOADS_EVENT } from '../../lib/myUploads';
 
-function PlaylistTile({ label, onClick, clickable, children }) {
+function PlaylistTile({ label, onClick, clickable, expanded, children }) {
     return (
-        <Box sx={{ flexShrink: 0, width: { xs: '30vw', sm: '180px' }, maxWidth: { xs: '124px', sm: '180px' }, minWidth: 0 }}>
+        <Box
+            sx={{
+                flexShrink: 0,
+                width: expanded ? '100%' : { xs: '30vw', sm: '180px' },
+                maxWidth: expanded ? '100%' : { xs: '124px', sm: '180px' },
+                minWidth: 0,
+            }}
+        >
             <Box
                 onClick={onClick}
                 title={label}
@@ -24,7 +32,7 @@ function PlaylistTile({ label, onClick, clickable, children }) {
                     borderRadius: { xs: '10px', sm: '4px' },
                     overflow: 'hidden',
                     cursor: clickable ? 'pointer' : 'default',
-                    transition: clickable ? 'transform 0.2s' : 'none',
+                    transition: clickable ? 'transform 0.16s' : 'none',
                     ...(clickable ? { '&:hover': { transform: 'scale(1.03)' }, '&:active': { transform: 'scale(0.97)' } } : {}),
                 }}
             >
@@ -45,6 +53,7 @@ export default function TrackGrid({ title }) {
     const { currentTrack, toggleFullPlayer } = useMusic();
     const avatarUrl = user?.avatarUrl || '/1.png';
     const [hasUploads, setHasUploads] = useState(false);
+    const [expanded, setExpanded] = useState(false);
 
     useEffect(() => {
         const sync = () => setHasUploads(getMyUploads().length > 0);
@@ -57,82 +66,84 @@ export default function TrackGrid({ title }) {
         };
     }, []);
 
+    const tiles = (
+        <>
+            <PlaylistTile label="Поиск" clickable expanded={expanded} onClick={() => router.push('/search')}>
+                <PixelCover type="search" color="amber" seed={33} />
+            </PlaylistTile>
+
+            <PlaylistTile label="Добавить трек" clickable expanded={expanded} onClick={() => router.push('/upload')}>
+                <PixelCover type="plus" color="gray" seed={10} />
+            </PlaylistTile>
+
+            {hasUploads && (
+                <PlaylistTile
+                    label="Мои загрузки"
+                    clickable
+                    expanded={expanded}
+                    onClick={() => {
+                        const el = document.getElementById('my-uploads');
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } else {
+                            router.push('/upload');
+                        }
+                    }}
+                >
+                    <PixelCover type="upload" color="green" seed={77} />
+                </PlaylistTile>
+            )}
+
+            <PlaylistTile label="Создать плейлист" clickable expanded={expanded} onClick={() => router.push('/playlist/create')}>
+                <PixelCover type="playlist" color="blue" seed={25} />
+            </PlaylistTile>
+
+            <PlaylistTile label="Избранное" clickable expanded={expanded} onClick={() => router.push('/favorites')}>
+                <PixelCover type="heart" color="pink" seed={88} />
+            </PlaylistTile>
+
+            {currentTrack && (
+                <PlaylistTile label="Перейти к треку" clickable expanded={expanded} onClick={() => toggleFullPlayer(true)}>
+                    <PixelCover type="expand" color="cyan" seed={52} />
+                </PlaylistTile>
+            )}
+
+            <PlaylistTile label="Мой профиль" clickable expanded={expanded} onClick={() => router.push('/profile')}>
+                <TrackCover src={avatarUrl} alt={isAuthed ? (user?.username || 'Профиль') : 'Аватар'} sizes="180px" />
+            </PlaylistTile>
+        </>
+    );
+
     return (
-        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 4 } }}>
-            <Typography sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 }, mb: { xs: 1.25, sm: 2 } }}>{title}</Typography>
-            <ScrollRow gap={{ xs: 1.25, sm: 3 }}>
-                {/* Поиск треков */}
-                <PlaylistTile
-                    label="Поиск"
-                    clickable
-                    onClick={() => router.push('/search')}
+        <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 3.5, sm: 4 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: { xs: 1.25, sm: 2 }, flexWrap: 'nowrap' }}>
+                <Typography noWrap sx={{ color: '#a0a0a0', fontSize: { xs: '13px', sm: '14px' }, fontWeight: { xs: 600, sm: 400 }, minWidth: 0 }}>{title}</Typography>
+                <Box sx={{ display: { xs: 'inline-flex', md: 'none' } }}>
+                    <ExpandSectionButton
+                        expanded={expanded}
+                        onToggle={() => setExpanded((prev) => !prev)}
+                    />
+                </Box>
+            </Box>
+
+            {expanded ? (
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {
+                            xs: 'repeat(3, minmax(0, 1fr))',
+                            sm: 'repeat(auto-fill, minmax(150px, 1fr))',
+                        },
+                        gap: { xs: 1.25, sm: 2.5 },
+                    }}
                 >
-                    <PixelCover type="search" color="amber" seed={33} />
-                </PlaylistTile>
-
-                {/* Добавить трек */}
-                <PlaylistTile
-                    label="Добавить трек"
-                    clickable
-                    onClick={() => router.push('/upload')}
-                >
-                    <PixelCover type="plus" color="gray" seed={10} />
-                </PlaylistTile>
-
-                {hasUploads && (
-                    <PlaylistTile
-                        label="Мои загрузки"
-                        clickable
-                        onClick={() => {
-                            const el = document.getElementById('my-uploads');
-                            if (el) {
-                                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            } else {
-                                router.push('/upload');
-                            }
-                        }}
-                    >
-                        <PixelCover type="upload" color="green" seed={77} />
-                    </PlaylistTile>
-                )}
-
-                {/* Создать плейлист (новая кнопка рядом) */}
-                <PlaylistTile
-                    label="Создать плейлист"
-                    clickable
-                    onClick={() => router.push('/playlist/create')}
-                >
-                    <PixelCover type="playlist" color="blue" seed={25} />
-                </PlaylistTile>
-
-                {/* Избранное */}
-                <PlaylistTile
-                    label="Избранное"
-                    clickable
-                    onClick={() => router.push('/favorites')}
-                >
-                    <PixelCover type="heart" color="pink" seed={88} />
-                </PlaylistTile>
-
-                {currentTrack && (
-                    <PlaylistTile
-                        label="Перейти к треку"
-                        clickable
-                        onClick={() => toggleFullPlayer(true)}
-                    >
-                        <PixelCover type="expand" color="cyan" seed={52} />
-                    </PlaylistTile>
-                )}
-
-                {/* Мой профиль */}
-                <PlaylistTile
-                    label="Мой профиль"
-                    clickable
-                    onClick={() => router.push('/profile')}
-                >
-                    <TrackCover src={avatarUrl} alt={isAuthed ? (user?.username || 'Профиль') : 'Аватар'} sizes="180px" />
-                </PlaylistTile>
-            </ScrollRow>
+                    {tiles}
+                </Box>
+            ) : (
+                <ScrollRow gap={{ xs: 1.25, sm: 3 }}>
+                    {tiles}
+                </ScrollRow>
+            )}
         </Box>
     );
 }
