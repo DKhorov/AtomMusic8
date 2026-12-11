@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Greeting from './components/Greeting';
 import TrackSearchBar from './components/TrackSearchBar';
+import CardStudioBanner from './components/sections/CardStudioBanner';
 import PlaylistsSection from './components/sections/PlaylistsSection';
 import RecentTracksSection from './components/sections/RecentTracksSection';
 import MyUploadsSection from './components/sections/MyUploadsSection';
@@ -28,6 +29,7 @@ export default function Page() {
           <TrackSearchBar />
 
           <PlaylistsSection title="Главная" />
+          <CardStudioBanner />
           <RecentTracksSection title="Недавно слушали" />
           <MyUploadsSection title="Мои загрузки" />
           <UserPlaylistsSection title="Мои плейлисты" />

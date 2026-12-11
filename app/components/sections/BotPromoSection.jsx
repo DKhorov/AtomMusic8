@@ -170,7 +170,7 @@ export default function BotPromoSection() {
                     >
                         <Box
                             component="img"
-                            src="/bot-promo/bot-search.png"
+                            src="/bot-promo/bot-search.jpg"
                             alt="Поиск песен в Telegram-боте @atomusic_bot"
                             loading="lazy"
                             sx={{ width: "100%", height: "auto", display: "block" }}

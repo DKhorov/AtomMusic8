@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { DEFAULT_COVER } from '../lib/trackFormat';
 import { isCoverBroken, markCoverBroken } from '../lib/homeCache';
 
-export default function TrackCover({ src, alt = '', style = {} }) {
+export default function TrackCover({ src, alt = '', style = {}, priority = false }) {
     const [failedSrc, setFailedSrc] = useState(null);
 
     const broken = !src || failedSrc === src || isCoverBroken(src);
@@ -14,7 +14,8 @@ export default function TrackCover({ src, alt = '', style = {} }) {
         <img
             src={url}
             alt={alt}
-            loading="eager"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
             draggable={false}
             onError={() => {

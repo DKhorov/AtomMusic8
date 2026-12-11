@@ -24,6 +24,43 @@ export default function MainShell({ children }) {
         markClientHydrated();
     }, []);
 
+    // Block pinch-to-zoom and trackpad zoom across the entire site without ever interfering with single-finger taps
+    useEffect(() => {
+        if (typeof document === 'undefined' || typeof window === 'undefined') return undefined;
+
+        const preventGesture = (e) => {
+            e.preventDefault();
+        };
+
+        const preventMultiTouch = (e) => {
+            if (e.touches && e.touches.length > 1) {
+                e.preventDefault();
+            }
+        };
+
+        const preventCtrlWheelZoom = (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+            }
+        };
+
+        document.addEventListener('gesturestart', preventGesture, { passive: false });
+        document.addEventListener('gesturechange', preventGesture, { passive: false });
+        document.addEventListener('gestureend', preventGesture, { passive: false });
+        document.addEventListener('touchstart', preventMultiTouch, { passive: false });
+        document.addEventListener('touchmove', preventMultiTouch, { passive: false });
+        window.addEventListener('wheel', preventCtrlWheelZoom, { passive: false });
+
+        return () => {
+            document.removeEventListener('gesturestart', preventGesture);
+            document.removeEventListener('gesturechange', preventGesture);
+            document.removeEventListener('gestureend', preventGesture);
+            document.removeEventListener('touchstart', preventMultiTouch);
+            document.removeEventListener('touchmove', preventMultiTouch);
+            window.removeEventListener('wheel', preventCtrlWheelZoom);
+        };
+    }, []);
+
     useEffect(() => {
         if (isAuthRoute && isPlayerOpen) {
             toggleFullPlayer(false);

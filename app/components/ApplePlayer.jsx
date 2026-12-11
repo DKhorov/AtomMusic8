@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Slider from "@mui/material/Slider";
@@ -9,7 +10,7 @@ import Slide from "@mui/material/Slide";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
-import { PlayArrowIcon, PauseIcon, SkipPreviousIcon, SkipNextIcon, SubtitlesIcon, SubtitlesOutlinedIcon, KeyboardArrowDownIcon, FavoriteIcon, FavoriteBorderIcon, Replay10Icon, Forward10Icon, ShuffleRoundedIcon, RepeatRoundedIcon, RepeatOneRoundedIcon, TimerRoundedIcon, EqSlidersRoundedIcon, ShareRoundedIcon, QuestionRoundedIcon } from './icons';
+import { PlayArrowIcon, PauseIcon, SkipPreviousIcon, SkipNextIcon, SubtitlesIcon, SubtitlesOutlinedIcon, KeyboardArrowDownIcon, FavoriteIcon, FavoriteBorderIcon, Replay10Icon, Forward10Icon, ShuffleRoundedIcon, RepeatRoundedIcon, RepeatOneRoundedIcon, TimerRoundedIcon, EqSlidersRoundedIcon, ShareRoundedIcon, QuestionRoundedIcon, ImageRoundedIcon } from './icons';
 import { useMusic } from "../context/MusicContext";
 import { useSettings } from "../context/SettingsContext";
 import { EQ_PRESETS } from "../lib/equalizer";
@@ -393,6 +394,7 @@ export default function ApplePlayer() {
         sleepTimerRemaining,
         setSleepTimer,
     } = useMusic();
+    const router = useRouter();
     const settings = useSettings();
 
     const [currentTime, setCurrentTime] = useState(0);
@@ -728,6 +730,17 @@ export default function ApplePlayer() {
                     sx={{ color: "rgba(255,255,255,0.75)", bgcolor: "rgba(255,255,255,0.08)" }}
                 >
                     <ShareRoundedIcon sx={{ fontSize: 19 }} />
+                </IconButton>
+
+                <IconButton
+                    onClick={() => {
+                        toggleFullPlayer(false);
+                        router.push(`/cards?track=${encodeURIComponent(String(track.id))}`);
+                    }}
+                    title="Создать карточку с текстом"
+                    sx={{ color: "rgba(255,255,255,0.75)", bgcolor: "rgba(255,255,255,0.08)" }}
+                >
+                    <ImageRoundedIcon sx={{ fontSize: 19 }} />
                 </IconButton>
 
                 <IconButton

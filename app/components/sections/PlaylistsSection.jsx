@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useRouter } from 'next/navigation';
@@ -11,18 +12,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
 import { getMyUploads, MY_UPLOADS_EVENT } from '../../lib/myUploads';
 
-function PlaylistTile({ label, onClick, clickable, expanded, children }) {
-    return (
-        <Box
-            sx={{
-                flexShrink: 0,
-                width: expanded ? '100%' : { xs: '30vw', sm: '180px' },
-                maxWidth: expanded ? '100%' : { xs: '124px', sm: '180px' },
-                minWidth: 0,
-            }}
-        >
+function PlaylistTile({ label, href, onClick, clickable, expanded, children }) {
+    const inner = (
+        <>
             <Box
-                onClick={onClick}
                 title={label}
                 sx={{
                     position: 'relative',
@@ -43,6 +36,30 @@ function PlaylistTile({ label, onClick, clickable, expanded, children }) {
                     {label}
                 </Typography>
             </Box>
+        </>
+    );
+
+    const tileSx = {
+        flexShrink: 0,
+        width: expanded ? '100%' : { xs: '30vw', sm: '180px' },
+        maxWidth: expanded ? '100%' : { xs: '124px', sm: '180px' },
+        minWidth: 0,
+        display: 'block',
+        textDecoration: 'none',
+        cursor: clickable ? 'pointer' : 'default',
+    };
+
+    if (href) {
+        return (
+            <Box component={Link} href={href} sx={tileSx}>
+                {inner}
+            </Box>
+        );
+    }
+
+    return (
+        <Box role={clickable ? 'button' : undefined} tabIndex={clickable ? 0 : undefined} onClick={onClick} sx={tileSx}>
+            {inner}
         </Box>
     );
 }
@@ -68,11 +85,11 @@ export default function TrackGrid({ title }) {
 
     const tiles = (
         <>
-            <PlaylistTile label="Поиск" clickable expanded={expanded} onClick={() => router.push('/search')}>
+            <PlaylistTile label="Поиск" clickable expanded={expanded} href="/search">
                 <PixelCover type="search" color="amber" seed={33} />
             </PlaylistTile>
 
-            <PlaylistTile label="Добавить трек" clickable expanded={expanded} onClick={() => router.push('/upload')}>
+            <PlaylistTile label="Добавить трек" clickable expanded={expanded} href="/upload">
                 <PixelCover type="plus" color="gray" seed={10} />
             </PlaylistTile>
 
@@ -94,11 +111,15 @@ export default function TrackGrid({ title }) {
                 </PlaylistTile>
             )}
 
-            <PlaylistTile label="Создать плейлист" clickable expanded={expanded} onClick={() => router.push('/playlist/create')}>
+            <PlaylistTile label="Создать плейлист" clickable expanded={expanded} href="/playlist/create">
                 <PixelCover type="playlist" color="blue" seed={25} />
             </PlaylistTile>
 
-            <PlaylistTile label="Избранное" clickable expanded={expanded} onClick={() => router.push('/favorites')}>
+            <PlaylistTile label="Карточки" clickable expanded={expanded} href="/cards">
+                <PixelCover type="cards" color="purple" seed={64} />
+            </PlaylistTile>
+
+            <PlaylistTile label="Избранное" clickable expanded={expanded} href="/favorites">
                 <PixelCover type="heart" color="pink" seed={88} />
             </PlaylistTile>
 
@@ -108,7 +129,7 @@ export default function TrackGrid({ title }) {
                 </PlaylistTile>
             )}
 
-            <PlaylistTile label="Мой профиль" clickable expanded={expanded} onClick={() => router.push('/profile')}>
+            <PlaylistTile label="Мой профиль" clickable expanded={expanded} href="/profile">
                 <TrackCover src={avatarUrl} alt={isAuthed ? (user?.username || 'Профиль') : 'Аватар'} sizes="180px" />
             </PlaylistTile>
         </>

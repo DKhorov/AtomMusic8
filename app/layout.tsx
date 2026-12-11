@@ -85,6 +85,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={`${benzin.variable} ${benzin.className}`}>
+      <head>
+        <link rel="preconnect" href="https://atomglide.of.by" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://atomglide.of.by" />
+      </head>
       <body>
         <AppRouterCacheProvider options={{ key: 'mui' }}>
           <MainLayout>{children}</MainLayout>

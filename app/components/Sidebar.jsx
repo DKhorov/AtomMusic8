@@ -724,6 +724,7 @@ export default function Sidebar() {
                         <Box sx={{ px: 1, pb: 1, flexShrink: 0 }}>
                             {[
                                 { id: 'search', label: 'Поиск', type: 'search', color: 'amber', seed: 33, to: '/search' },
+                                { id: 'cards', label: 'Карточки текста', type: 'cards', color: 'purple', seed: 64, to: '/cards' },
                                 { id: 'add', label: 'Добавить трек', type: 'plus', color: 'gray', seed: 10, to: '/upload' },
                                 { id: 'new', label: 'Создать плейлист', type: 'playlist', color: 'blue', seed: 25, to: '/playlist/create' },
                                 { id: 'fav', label: 'Избранное', type: 'heart', color: 'pink', seed: 88, to: '/favorites' },

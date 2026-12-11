@@ -13,7 +13,22 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   turbopack: {},
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  compiler: {
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? { exclude: ["error", "warn"] }
+        : false,
+  },
   experimental: {
+    optimizePackageImports: [
+      "@mui/material",
+      "@mui/icons-material",
+      "@phosphor-icons/react",
+      "framer-motion",
+    ],
     // Убираем лимиты прокси Next.js для работы с большими файлами
     proxyClientMaxBodySize: "150mb",
     serverActions: {
@@ -22,7 +37,8 @@ const nextConfig: NextConfig = {
     proxyTimeout: 120000,
   },
   async rewrites() {
-    const apiServerUrl = "https://atomglide.of.by"; // Замени на 127.0.0.1 для локального сокета
+    const apiServerUrl =
+      process.env.ATOMGLIDE_API_URL || "https://atomglide.of.by";
 
     return [
       { source: "/api/:path*", destination: `${apiServerUrl}/api/:path*` },
@@ -37,6 +53,28 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        source: "/card-bg/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/bot-promo/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
     ];

@@ -3,25 +3,50 @@ import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-function timeGreeting(h) {
-    if (h < 5) return 'Доброй ночи';
-    if (h < 12) return 'Доброе утро';
-    if (h < 18) return 'Добрый день';
-    return 'Добрый вечер';
+function getTimeSlot(h) {
+    if (h < 5) return 'night';
+    if (h < 12) return 'morning';
+    if (h < 18) return 'day';
+    return 'evening';
 }
 
-const PHRASES = [
-    'Какие планы на вечер?',
-    'Что послушаем сегодня?',
-    'Пора в наушники',
-    'Твоя очередь выбирать трек',
-    'Музыка под твоё настроение',
-    'Поставь что-нибудь новенькое',
-    'Волна уже готова',
-    'Подпевай, если знаешь слова',
-    'Врубай громче',
-    'Пусть играют сердце',
-];
+const GREETINGS = {
+    night: 'Доброй ночи',
+    morning: 'Доброе утро',
+    day: 'Добрый день',
+    evening: 'Добрый вечер',
+};
+
+const PHRASES_BY_SLOT = {
+    night: [
+        'Пора в наушники',
+        'Что послушаем этой ночью?',
+        'Музыка для позднего часа',
+        'Включай наушники и отдыхай',
+        'Тихая волна уже готова',
+    ],
+    morning: [
+        'С какого трека начнём день?',
+        'Заряжаем утро музыкой',
+        'Что послушаем сегодня?',
+        'Поставь что-нибудь новенькое',
+        'Музыка под твоё настроение',
+    ],
+    day: [
+        'Врубай громче',
+        'Что послушаем сегодня?',
+        'Твоя очередь выбирать трек',
+        'Волна уже готова',
+        'Подпевай, если знаешь слова',
+    ],
+    evening: [
+        'Какие планы на вечер?',
+        'Пора в наушники',
+        'Поставь что-нибудь новенькое',
+        'Музыка под твоё настроение',
+        'Твоя очередь выбирать трек',
+    ],
+};
 
 let cachedGreeting = null;
 let cachedPhrase = null;
@@ -31,14 +56,18 @@ export default function Greeting() {
     const [phrase, setPhrase] = useState(() => cachedPhrase || 'Какие планы на вечер?');
 
     useEffect(() => {
+        const slot = getTimeSlot(new Date().getHours());
         if (!cachedGreeting) {
-            cachedGreeting = timeGreeting(new Date().getHours());
+            cachedGreeting = GREETINGS[slot];
         }
         if (!cachedPhrase) {
-            cachedPhrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+            const list = PHRASES_BY_SLOT[slot];
+            cachedPhrase = list[Math.floor(Math.random() * list.length)];
         }
-        setGreeting(cachedGreeting);
-        setPhrase(cachedPhrase);
+        queueMicrotask(() => {
+            setGreeting(cachedGreeting);
+            setPhrase(cachedPhrase);
+        });
     }, []);
 
     return (

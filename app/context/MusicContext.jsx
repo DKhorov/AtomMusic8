@@ -733,10 +733,11 @@ export function MusicProvider({ children }) {
                 return;
             }
             const isFeed = path === '/feed';
+            const isCards = path === '/cards';
             const audio = audioRef.current;
 
             if (e.code === 'Space') {
-                if (isFeed || !currentTrack) return;
+                if (isFeed || isCards || !currentTrack) return;
                 e.preventDefault();
                 togglePlay();
                 return;
@@ -755,14 +756,14 @@ export function MusicProvider({ children }) {
                 audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
                 return;
             }
-            if (e.code === 'ArrowUp' && !isFeed) {
+            if (e.code === 'ArrowUp' && !isFeed && !isCards) {
                 e.preventDefault();
                 const cur = settingsRef.current;
                 const v = Math.min(1, Math.round(((typeof cur.volume === 'number' ? cur.volume : 1) + 0.1) * 100) / 100);
                 saveStoredSettings({ ...cur, volume: v });
                 return;
             }
-            if (e.code === 'ArrowDown' && !isFeed) {
+            if (e.code === 'ArrowDown' && !isFeed && !isCards) {
                 e.preventDefault();
                 const cur = settingsRef.current;
                 const v = Math.max(0, Math.round(((typeof cur.volume === 'number' ? cur.volume : 1) - 0.1) * 100) / 100);

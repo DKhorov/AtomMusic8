@@ -1,17 +1,12 @@
-// Product Name: NextJS App Product Version: 1.0 Product Type: Component Language: JavaScript File Name: src/components/SectionGrid.jsx Author: User Company Name: N/A Date last update: 2026-10-20
 "use client";
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
-import { PlayArrowRoundedIcon, AddRoundedIcon, PlaylistPlayRoundedIcon } from '../icons';
-import TrackCover from '../TrackCover';
-import { PixelHeartIcon } from '../PixelCover';
 import QueueClearDialog from '../QueueClearDialog';
-import ScrollRow from '../ScrollRow';
+import TrackColumnsGrid from '../TrackColumnsGrid';
 import SectionPagination, { ExpandSectionButton } from '../SectionPagination';
 import { useSettings } from '../../context/SettingsContext';
 import { api } from '../../lib/axios';
@@ -21,62 +16,6 @@ import { formatTrackRow } from '../../lib/trackFormat';
 import { filterVisibleTracks } from '../../lib/hiddenTracks';
 import { getCachedTracks, setCachedTracks, shouldRefreshTracks, isClientHydrated } from '../../lib/homeCache';
 import { useRouter } from 'next/navigation';
-
-function PixelFavoriteButton({ isFavorite, onClick }) {
-    const [animate, setAnimate] = useState(false);
-
-    const handleClick = (e) => {
-        setAnimate(true);
-        setTimeout(() => setAnimate(false), 450);
-        onClick(e);
-    };
-
-    return (
-        <Box
-            component="button"
-            onClick={handleClick}
-            sx={{
-                position: 'absolute',
-                bottom: 8,
-                right: 8,
-                background: 'none',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                outline: 'none',
-                p: 0,
-                transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                    transform: 'scale(1.2)',
-                },
-                '&:active': {
-                    transform: 'scale(0.9)',
-                },
-                '@keyframes heartPulse': {
-                    '0%': { transform: 'scale(1)' },
-                    '30%': { transform: 'scale(1.35)' },
-                    '60%': { transform: 'scale(0.85)' },
-                    '100%': { transform: 'scale(1)' },
-                }
-            }}
-        >
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    animation: animate ? 'heartPulse 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275)' : 'none',
-                    filter: isFavorite ? 'drop-shadow(0px 0px 8px #ff4f7b)' : 'drop-shadow(0px 0px 4px rgba(0,0,0,0.7))',
-                    transition: 'filter 0.3s ease',
-                }}
-            >
-                <PixelHeartIcon isFavorite={isFavorite} size={22} />
-            </Box>
-        </Box>
-    );
-}
 
 export default function SectionGrid({ title }) {
     const { tracks, setTracks, queue, playTrackNow, addToQueue, favoriteIds, toggleFavorite } = useMusic();
@@ -179,93 +118,6 @@ export default function SectionGrid({ title }) {
         ? visibleTracks.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
         : visibleTracks;
 
-    const renderTrackCard = (track) => (
-        <Box
-            key={track.id}
-            onClick={() => handlePlayNow(track)}
-            sx={{
-                width: expanded ? '100%' : { xs: '34vw', sm: '180px' },
-                maxWidth: expanded ? '100%' : { xs: '150px', sm: '180px' },
-                minWidth: 0,
-                flexShrink: 0,
-                position: 'relative',
-                display: 'flex',
-                flexDirection: 'column',
-                borderRadius: { xs: '8px', sm: '4px' },
-                overflow: 'hidden',
-                cursor: 'pointer',
-                transition: 'transform 0.2s',
-                '&:hover': { transform: 'scale(1.02)' },
-                '&:hover .cover-overlay': { opacity: 1 },
-            }}
-        >
-            <Box
-                sx={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '1 / 1',
-                    bgcolor: '#555555',
-                    overflow: 'hidden',
-                }}
-            >
-                <TrackCover src={track.cover} alt={track.title} sizes="180px" />
-
-                <Box
-                    className="cover-overlay"
-                    sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        bgcolor: 'rgba(0,0,0,0.5)',
-                        opacity: 0,
-                        transition: 'opacity 0.2s',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}
-                >
-                    <IconButton
-                        onClick={(e) => { e.stopPropagation(); handlePlayNow(track); }}
-                        sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.2)', '&:hover': { bgcolor: 'rgba(255,255,255,0.4)' } }}
-                    >
-                        <PlayArrowRoundedIcon sx={{ fontSize: 32 }} />
-                    </IconButton>
-
-                    {settings.queue !== false && (
-                        <IconButton
-                            onClick={(e) => { e.stopPropagation(); addToQueue(track); }}
-                            sx={{ position: 'absolute', top: 4, right: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
-                        >
-                            <AddRoundedIcon sx={{ fontSize: 18 }} />
-                        </IconButton>
-                    )}
-
-                    {isAuthed && (
-                        <IconButton
-                            onClick={(e) => openPlaylistMenu(e, track)}
-                            sx={{ position: 'absolute', top: 4, left: 4, color: 'white', bgcolor: 'rgba(0,0,0,0.4)', p: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
-                        >
-                            <PlaylistPlayRoundedIcon sx={{ fontSize: 18 }} />
-                        </IconButton>
-                    )}
-                </Box>
-
-                <PixelFavoriteButton
-                    isFavorite={favoriteIds.has(track.id)}
-                    onClick={(e) => handleHeart(e, track)}
-                />
-            </Box>
-
-            <Box className="sf-pro" sx={{ p: { xs: 1, sm: 1.5 }, width: '100%', boxSizing: 'border-box' }}>
-                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: 'white', fontSize: { xs: '13px', sm: '14.5px' }, textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {track.title}
-                </Typography>
-                <Typography className="sf-pro" sx={{ fontFamily: "var(--font-sf-rounded)", color: '#939393', fontSize: { xs: '11.5px', sm: '12.5px' }, whiteSpace: 'nowrap', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {track.author}
-                </Typography>
-            </Box>
-        </Box>
-    );
-
     return (
         <Box sx={{ mb: { xs: 2.5, sm: 4 }, px: { xs: 3.5, sm: 4 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: { xs: 1.25, sm: 2 }, flexWrap: 'nowrap' }}>
@@ -282,38 +134,26 @@ export default function SectionGrid({ title }) {
                 )}
             </Box>
 
-            {expanded ? (
-                <>
-                    <Box
-                        sx={{
-                            display: 'grid',
-                            gridTemplateColumns: {
-                                xs: 'repeat(3, minmax(0, 1fr))',
-                                sm: 'repeat(auto-fill, minmax(150px, 1fr))',
-                            },
-                            gap: { xs: 1.25, sm: 2 },
-                        }}
-                    >
-                        {renderedTracks.map(renderTrackCard)}
-                    </Box>
-                    <SectionPagination
-                        page={safePage}
-                        totalPages={totalPages}
-                        totalItems={visibleTracks.length}
-                        pageSize={PAGE_SIZE}
-                        onPageChange={setPage}
-                    />
-                </>
-            ) : (
-                <ScrollRow gap={{ xs: 1.25, sm: 2 }}>
-                    {visibleTracks.length > 0 ? (
-                        visibleTracks.map(renderTrackCard)
-                    ) : (
-                        [...Array(8)].map((_, i) => (
-                            <Box key={i} sx={{ width: { xs: '34vw', sm: '180px' }, maxWidth: { xs: '150px', sm: '180px' }, aspectRatio: '1 / 1', bgcolor: '#333333', borderRadius: { xs: '8px', sm: '4px' }, flexShrink: 0 }} />
-                        ))
-                    )}
-                </ScrollRow>
+            <TrackColumnsGrid
+                tracks={renderedTracks}
+                expanded={expanded}
+                loading={visibleTracks.length === 0}
+                keyPrefix="wave"
+                favoriteIds={favoriteIds}
+                onPlay={handlePlayNow}
+                onFavorite={handleHeart}
+                onAddToQueue={settings.queue !== false ? addToQueue : undefined}
+                onOpenMenu={isAuthed ? openPlaylistMenu : undefined}
+            />
+
+            {expanded && (
+                <SectionPagination
+                    page={safePage}
+                    totalPages={totalPages}
+                    totalItems={visibleTracks.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setPage}
+                />
             )}
 
             <QueueClearDialog
@@ -336,17 +176,15 @@ export default function SectionGrid({ title }) {
                 ) : playlists.length === 0 ? (
                     <MenuItem disabled sx={{ color: '#fff', px: 2, py: 1 }}>Нет плейлистов. <Button size="small" onClick={() => { setPlaylistMenuAnchor(null); router.push('/playlist/create'); }}>Создать</Button></MenuItem>
                 ) : (
-                    <>
-                        {playlists.map((pl) => (
-                            <MenuItem
-                                key={pl.id}
-                                onClick={() => addToPlaylist(pl.id)}
-                                sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
-                            >
-                                {pl.title} ({pl.tracks_count || 0})
-                            </MenuItem>
-                        ))}
-                    </>
+                    playlists.map((pl) => (
+                        <MenuItem
+                            key={pl.id}
+                            onClick={() => addToPlaylist(pl.id)}
+                            sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+                        >
+                            {pl.title} ({pl.tracks_count || 0})
+                        </MenuItem>
+                    ))
                 )}
             </Menu>
         </Box>

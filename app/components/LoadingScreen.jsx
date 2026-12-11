@@ -27,9 +27,18 @@ export default function LoadingScreen() {
             }
             const handleLoad = () => resolve();
             window.addEventListener('load', handleLoad, { once: true });
-            removeLoadListener = () =>
+            // Не ждём бесконечно загрузку всех картинок на медленном мобильном интернете
+            const capId = window.setTimeout(resolve, 1400);
+            removeLoadListener = () => {
+                window.clearTimeout(capId);
                 window.removeEventListener('load', handleLoad);
+            };
         });
+
+        const fontsReady = Promise.race([
+            document.fonts?.ready ?? Promise.resolve(),
+            new Promise((resolve) => window.setTimeout(resolve, 1200)),
+        ]);
 
         const serverChecked = new Promise((resolve) => {
             const controller = new AbortController();
@@ -54,7 +63,7 @@ export default function LoadingScreen() {
         });
 
         Promise.all([
-            document.fonts?.ready ?? Promise.resolve(),
+            fontsReady,
             pageLoaded,
             serverChecked,
         ]).then(([, , serverState]) => {
